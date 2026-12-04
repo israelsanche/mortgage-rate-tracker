@@ -163,6 +163,8 @@ async function main() {
 
   const out = {
     generated_at: now,
+    trigger: process.env.TRIGGER || "local",
+    run_url: process.env.RUN_URL || null,
     schedule_note: "Refreshed automatically by GitHub Actions (see .github/workflows/refresh.yml).",
     benchmark: (await benchmark()) || previous.benchmark || null,
     lenders,

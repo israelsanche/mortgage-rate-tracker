@@ -24,6 +24,9 @@
   .sub{color:var(--muted);margin-top:4px}
   .updated{font-size:13px;color:var(--muted);text-align:right}
   .updated b{color:var(--ink)}
+  .actions{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+  .actions .tab{font-size:13px;padding:5px 12px}.actions .tab:disabled{opacity:.6;cursor:wait}.actions a{font-size:13px}
+  #refreshMsg{min-height:1.3em;margin-top:4px}
   .num{font-variant-numeric:tabular-nums}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
@@ -68,7 +71,7 @@
   footer{margin-top:36px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
   a{color:var(--accent)}
   .empty{padding:26px;text-align:center;color:var(--muted)}
-  @media (max-width:640px){ .hide-s{display:none} th,td{padding:10px 6px} h1{font-size:23px} .updated{text-align:left}
+  @media (max-width:640px){ .actions{justify-content:flex-start} .hide-s{display:none} th,td{padding:10px 6px} h1{font-size:23px} .updated{text-align:left}
     .rank{width:22px} .rate{font-size:16px} td.lender{white-space:normal;min-width:120px} .wrap{padding:20px 12px 50px} }
 </style>
 </head>
@@ -79,7 +82,15 @@
       <h1>Lender mortgage rate summary</h1>
       <div class="sub">Advertised rates from large US lenders, collected from each lender's own public rate page.</div>
     </div>
-    <div class="updated" id="updated">Loading…</div>
+    <div class="updated">
+      <div id="updated">Loading…</div>
+      <div id="checked"></div>
+      <div class="actions">
+        <button class="tab" id="reloadBtn" type="button" title="Reloads the newest collected rates right now">↻ Refresh now</button>
+        <a id="runLink" href="https://github.com/israelsanche/mortgage-rate-tracker/actions/workflows/refresh.yml" target="_blank" rel="noopener" title="Opens GitHub. Sign in as the owner, click Run workflow, then Run workflow again.">Run a new collection ↗</a>
+      </div>
+      <div id="refreshMsg" role="status" aria-live="polite"></div>
+    </div>
   </header>
 
   <section class="cards" id="cards" aria-label="Highlights"></section>
@@ -235,21 +246,36 @@ function renderTrend(){
     <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Lowest lender rate</span><span><i class="sw" style="background:#c58a1b"></i>Average of lenders</span><span><i class="sw" style="background:var(--muted)"></i>Freddie Mac weekly average</span></div>`;
 }
 
-async function load(){
+const WARN_HOURS = 18; // longest normal gap between scheduled refreshes is about 16 hours (overnight/weekend)
+const TRIGGERS = {schedule:"scheduled run", workflow_dispatch:"manual run", push:"site update", local:"manual run"};
+const fmt = d => new Date(d).toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+async function load(manual){
+  const prevGen = DATA && DATA.generated_at;
   try{
     const [r,h] = await Promise.all([
-      fetch("data/rates.json?t="+Date.now()).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}),
-      fetch("data/history.json?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]);
+      fetch("data/rates.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}),
+      fetch("data/history.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
     DATA=r; HIST=h;
-  }catch(e){ $("#updated").innerHTML = `<span class="chip bad">Could not load rate data</span>`; return; }
+  }catch(e){ $("#updated").innerHTML = `<span class="chip bad">Could not load rate data</span>`; return {ok:false}; }
   const gen = DATA.generated_at;
-  $("#updated").innerHTML = `Last refreshed <b>${new Date(gen).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}</b> (${ago(gen)})`;
-  if (ageH(gen) > STALE_HOURS) $("#updated").innerHTML += `<br><span class="chip warn">Data is more than ${STALE_HOURS} hours old - refresh job may have stopped</span>`;
+  const trig = TRIGGERS[DATA.trigger] || "";
+  $("#updated").innerHTML = `Rates collected <b>${fmt(gen)}</b> (${ago(gen)})${trig?` · ${trig}`:""}`;
+  $("#checked").innerHTML = `Page checked ${new Date().toLocaleTimeString([], {timeStyle:"medium"})}` + (DATA.run_url?` · <a href="${esc(DATA.run_url)}" target="_blank" rel="noopener">run details</a>`:"");
+  if (ageH(gen) > WARN_HOURS) $("#updated").innerHTML += `<br><span class="chip warn">Data is more than ${WARN_HOURS} hours old: the automatic refresh may have stopped. Use "Run a new collection".</span>`;
   renderCards(); renderTabs(); renderTable(); renderTrend(); renderLenders(); renderNoList();
+  return {ok:true, changed: prevGen !== gen};
 }
+$("#reloadBtn").onclick = async () => {
+  const b = $("#reloadBtn"), m = $("#refreshMsg");
+  b.disabled = true; b.textContent = "Refreshing…"; m.textContent = "";
+  const res = await load(true);
+  b.disabled = false; b.textContent = "↻ Refresh now";
+  m.textContent = !res.ok ? "Could not reach the data file. Try again in a moment."
+    : res.changed ? "Loaded newer rates." : `Already the newest data (collected ${ago(DATA.generated_at)}). To collect fresh rates from the lenders now, use "Run a new collection".`;
+};
 $("#sortBy").onchange = renderTable;
 load();
-setInterval(load, 15*60*1000);
+setInterval(()=>load(false), 15*60*1000);
 </script>
 </body>
 </html>
