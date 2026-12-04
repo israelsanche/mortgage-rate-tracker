@@ -1,0 +1,78 @@
+name: Refresh mortgage rates
+
+# Times are UTC. GitHub may start scheduled jobs several minutes late.
+#   Weekdays: 13:30, 16:00, 19:00, 22:00 UTC  (about 8:30am, 11am, 2pm, 5pm US Eastern in winter)
+#   Weekends: 16:00 UTC
+# To change how often it runs, edit the cron lines below (see INSTRUCTIONS.md, "Change how often it refreshes").
+on:
+  schedule:
+    - cron: "30 13 * * 1-5"
+    - cron: "0 16,19,22 * * 1-5"
+    - cron: "0 16 * * 0,6"
+  workflow_dispatch:        # the "Run workflow" button in the Actions tab
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "scraper/**"
+      - "lenders.json"
+      - "package.json"
+      - ".github/workflows/refresh.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: refresh-rates
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check the page readers against saved lender pages
+        run: npm test
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Collect rates
+        run: npm run scrape
+
+      - name: Save the new data to the repository
+        run: |
+          git config user.name "rate-bot"
+          git config user.email "rate-bot@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then
+            echo "No changes in rates."
+          else
+            git commit -m "Update rates $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Publish the site
+        id: deploy
+        uses: actions/deploy-pages@v4
