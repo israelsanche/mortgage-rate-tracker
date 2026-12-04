@@ -3,7 +3,7 @@ name: Refresh mortgage rates
 # Times are UTC. GitHub may start scheduled jobs several minutes late.
 #   Weekdays: 12:17, 13:43, 14:17, 16:17, 18:17, 20:17, 22:17 UTC
 #   Weekends: 15:23, 19:23, 23:23 UTC
-# To change how often it runs, edit the cron lines below (see INSTRUCTIONS.md, "Change how often it refreshes").
+# To change how often it runs, edit the cron lines below (see INSTRUCTIONS.md, section 3).
 on:
   schedule:
     # Weekdays, 7 runs a day. Odd minutes on purpose: GitHub delays or skips jobs scheduled at :00 and :30 when it is busy.
@@ -11,8 +11,9 @@ on:
     - cron: "43 13 * * 1-5"
     # Weekends: 3 runs a day
     - cron: "23 15,19,23 * * 0,6"
-    # TEMPORARY test slot (removed after it is confirmed that scheduled runs start)
-    - cron: "52 20 * * *"
+    # TEMPORARY test slots, used to check that GitHub's scheduler starts runs (to be removed)
+    - cron: "12 21 * * *"
+    - cron: "27 21 * * *"
   workflow_dispatch:        # the "Run workflow" button in the Actions tab
   push:
     branches: [main]

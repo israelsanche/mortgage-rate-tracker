@@ -5,10 +5,14 @@
 //   ONLY=rocket,chase npm run scrape     (just some lenders, handy when fixing one)
 //   DRY_RUN=1 npm run scrape             (print results, write nothing)
 //
+// Each lender has a purchase view and, where the lender publishes them, a refinance view
+// (see "views" in lenders.json). The two are read and kept independently.
+//
 // Safety rules (so a broken page never publishes wrong numbers):
-//  * a lender that fails keeps its last good rates, marked "stale" with its age;
+//  * a view that fails keeps its last good rates, marked "stale" with its age;
 //  * parsed numbers must pass sanity checks (see validateProducts);
-//  * if EVERY lender fails the files are left untouched and the run exits non-zero.
+//  * a refinance view that shows exactly the purchase rates (tab did not switch) is rejected;
+//  * if EVERY view of every lender fails the files are left untouched and the run exits non-zero.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -23,6 +27,7 @@ const UA =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 const CONCURRENCY = 3;
 const ATTEMPTS = 2;
+const PURPOSES = ["purchase", "refinance"];
 
 const readJson = (f, fallback) => {
   try {
@@ -32,36 +37,86 @@ const readJson = (f, fallback) => {
   }
 };
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const short = (e) => String(e.message || e).split("\n")[0].slice(0, 200);
 
-async function scrapeOne(browser, lender) {
+/** Open a page, optionally click a tab, and return its visible text. */
+async function fetchText(browser, url, click, label) {
   let lastError = "unknown";
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     const ctx = await browser.newContext({ userAgent: UA, viewport: { width: 1280, height: 900 }, locale: "en-US" });
     const page = await ctx.newPage();
     try {
-      const resp = await page.goto(lender.url, { waitUntil: "domcontentloaded", timeout: 45000 });
+      const resp = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
       const status = resp ? resp.status() : 0;
       // Many lenders fill their rate tables in with JavaScript: wait until percentages appear.
       await page
         .waitForFunction(() => (document.body.innerText.match(/\d\.\d{1,3}\s?%/g) || []).length >= 3, null, { timeout: 30000 })
         .catch(() => {});
       await page.waitForTimeout(1500);
+      if (click) {
+        const re = new RegExp("^" + escapeRe(click.text) + "$", "i");
+        const loc = page.locator("button,[role=tab],a,label,span,div").filter({ hasText: re });
+        const n = await loc.count();
+        let clicked = false;
+        // The rate-table tab is usually the last match (earlier ones are menus).
+        for (let i = n - 1; i >= 0 && !clicked; i--) {
+          try {
+            await loc.nth(i).click({ timeout: 3000 });
+            clicked = true;
+          } catch {}
+        }
+        if (!clicked) throw new Error(`could not click the "${click.text}" tab`);
+        await page.waitForTimeout(3000);
+      }
       const text = await page.innerText("body");
       if (status >= 400) throw new Error(`HTTP ${status}`);
       if (text.length < 400) throw new Error("page came back nearly empty (possibly blocked)");
-      const parsed = PARSERS[lender.parser](text);
-      if (!parsed.products.length) throw new Error("no rates found on the page (layout may have changed)");
-      const problems = validateProducts(parsed.products);
-      if (problems.length) throw new Error("failed sanity check: " + problems.slice(0, 2).join("; "));
-      return { ok: true, ...parsed };
+      return text;
     } catch (e) {
-      lastError = String(e.message || e).split("\n")[0].slice(0, 200);
-      log(`  ${lender.id} attempt ${attempt} failed: ${lastError}`);
+      lastError = short(e);
+      log(`  ${label} attempt ${attempt} failed: ${lastError}`);
     } finally {
       await ctx.close().catch(() => {});
     }
   }
-  return { ok: false, error: lastError };
+  throw new Error(lastError);
+}
+
+const signature = (products) => JSON.stringify(products.map((p) => [p.key, p.rate, p.apr]).sort());
+
+/** Read every view of one lender. Returns { purchase: {ok,...}, refinance: {ok,...} }. */
+async function scrapeLender(browser, lender) {
+  const views = lender.views || { purchase: {} };
+  const out = {};
+  const texts = {};
+  for (const purpose of PURPOSES) {
+    const view = views[purpose];
+    if (!view) continue;
+    const label = `${lender.id}/${purpose}`;
+    try {
+      let text;
+      if (view.samePage) {
+        text = texts.purchase;
+        if (!text) throw new Error("purchase page was not available");
+      } else {
+        text = await fetchText(browser, view.url || lender.url, view.click, label);
+      }
+      texts[purpose] = text;
+      const parsed = PARSERS[lender.parser](text, purpose);
+      if (!parsed.products.length) throw new Error("no rates found on the page (layout may have changed)");
+      const problems = validateProducts(parsed.products);
+      if (problems.length) throw new Error("failed sanity check: " + problems.slice(0, 2).join("; "));
+      if (purpose === "refinance" && !view.samePage && out.purchase?.ok && signature(parsed.products) === signature(out.purchase.products)) {
+        throw new Error("refinance view showed exactly the purchase rates (the tab may not have switched)");
+      }
+      out[purpose] = { ok: true, ...parsed, products: parsed.products.map((p) => ({ ...p, purpose })) };
+    } catch (e) {
+      out[purpose] = { ok: false, error: short(e) };
+      log(`  ${label} failed: ${short(e)}`);
+    }
+  }
+  return out;
 }
 
 async function benchmark() {
@@ -114,7 +169,7 @@ async function main() {
     while (next < targets.length) {
       const lender = targets[next++];
       log(`scraping ${lender.name}`);
-      results.set(lender.id, await scrapeOne(browser, lender));
+      results.set(lender.id, await scrapeLender(browser, lender));
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
@@ -123,41 +178,58 @@ async function main() {
   const now = new Date().toISOString();
   const lenders = config.lenders.map((l) => {
     const base = { id: l.id, name: l.name, category: l.category, url: l.url, note: l.note || null };
-    if (!l.parser) return { ...base, status: "no_public_rate", reason: l.reason || null, products: [] };
+    if (!l.parser) return { ...base, status: "no_public_rate", reason: l.reason || null, products: [], views: {} };
     const prev = prevById.get(l.id);
     const res = results.get(l.id);
-    if (!res) return prev ? { ...base, ...prev, ...base } : { ...base, status: "error", error: "not run", products: [] };
-    if (res.ok) {
-      return {
-        ...base,
-        status: "ok",
-        checked_at: now,
-        last_success_at: now,
-        rates_as_of: res.asOf || null,
-        parser_note: res.note || null,
-        error: null,
-        products: res.products,
-      };
+    if (!res) return prev ? { ...base, ...prev, ...base } : { ...base, status: "error", error: "not run", products: [], views: {} };
+
+    const viewsCfg = l.views || { purchase: {} };
+    const products = [];
+    const views = {};
+    for (const purpose of PURPOSES) {
+      if (!viewsCfg[purpose]) continue;
+      const r = res[purpose];
+      // Older data files kept purchase details at the top level of the lender.
+      const prevView = prev?.views?.[purpose] || (purpose === "purchase" && prev ? { last_success_at: prev.last_success_at, rates_as_of: prev.rates_as_of, note: prev.parser_note } : null);
+      const prevProducts = (prev?.products || []).filter((p) => (p.purpose || "purchase") === purpose);
+      if (r.ok) {
+        views[purpose] = { status: "ok", checked_at: now, last_success_at: now, rates_as_of: r.asOf || null, note: r.note || null, error: null };
+        products.push(...r.products);
+      } else {
+        views[purpose] = {
+          status: prevProducts.length ? "stale" : "error",
+          checked_at: now,
+          last_success_at: prevView?.last_success_at || null,
+          rates_as_of: prevView?.rates_as_of || null,
+          note: prevView?.note || null,
+          error: r.error,
+        };
+        products.push(...prevProducts.map((p) => ({ ...p, purpose })));
+      }
     }
+    const main = views.purchase;
     return {
       ...base,
-      status: prev && prev.products?.length ? "stale" : "error",
+      status: main.status,
       checked_at: now,
-      last_success_at: prev?.last_success_at || null,
-      rates_as_of: prev?.rates_as_of || null,
-      parser_note: prev?.parser_note || null,
-      error: res.error,
-      products: prev?.products || [],
+      last_success_at: main.last_success_at,
+      rates_as_of: main.rates_as_of,
+      parser_note: main.note,
+      error: main.error,
+      products,
+      views,
     };
   });
 
-  const attempted = [...results.values()];
+  const attempted = [...results.values()].flatMap((r) => Object.values(r));
   const okCount = attempted.filter((r) => r.ok).length;
-  log(`done: ${okCount}/${attempted.length} lenders updated`);
-  for (const l of lenders.filter((x) => x.status === "stale" || x.status === "error")) log(`  ! ${l.name}: ${l.status} - ${l.error}`);
+  log(`done: ${okCount}/${attempted.length} lender views updated`);
+  for (const l of lenders)
+    for (const [purpose, v] of Object.entries(l.views || {}))
+      if (v.status !== "ok") log(`  ! ${l.name} (${purpose}): ${v.status} - ${v.error}`);
 
   if (attempted.length && okCount === 0) {
-    console.error("Every lender failed; leaving the existing data untouched.");
+    console.error("Every lender view failed; leaving the existing data untouched.");
     process.exit(1);
   }
 
@@ -170,15 +242,15 @@ async function main() {
     lenders,
   };
 
-  // History: one entry per day (latest value wins), 30- and 15-year conventional fixed only.
+  // History: one entry per day (latest value wins), purchase 30- and 15-year fixed only.
   const history = readJson(HISTORY_FILE, { days: {} });
   const day = now.slice(0, 10);
   const snap = {};
   for (const l of lenders) {
-    if (l.status !== "ok") continue;
+    if (l.views?.purchase?.status !== "ok") continue;
     const e = {};
     for (const k of ["fixed30", "fixed15"]) {
-      const p = l.products.find((x) => x.key === k);
+      const p = l.products.find((x) => x.key === k && (x.purpose || "purchase") === "purchase");
       if (p) e[k] = [p.rate, p.apr];
     }
     if (Object.keys(e).length) snap[l.id] = e;

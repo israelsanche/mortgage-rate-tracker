@@ -32,6 +32,7 @@ If a lender's page breaks or blocks the collector, that lender keeps its **last 
 
 | Setting | Values | Default |
 |---|---|---|
+| `data-purpose` | `purchase` or `refinance` (visitors can switch with the toggle) | `purchase` |
 | `data-product` | `fixed30`, `fixed15`, `fixed20`, `fha30`, `va30` | `fixed30` |
 | `data-count` | how many lenders to list | `8` |
 | `data-rank` | `apr` or `rate` | `apr` |
@@ -44,33 +45,46 @@ You can put several widgets on one page (for example one for `fixed30` and one f
 **Option B, iframe (works almost everywhere):**
 
 ```html
-<iframe src="https://israelsanche.github.io/mortgage-rate-tracker/widget.html?product=fixed30&count=8"
+<iframe src="https://israelsanche.github.io/mortgage-rate-tracker/widget.html?purpose=purchase&product=fixed30&count=8"
         width="100%" height="460" style="border:0" title="Mortgage rates"></iframe>
 ```
 
 Where to paste it: WordPress (a "Custom HTML" block), Wix ("Embed code"), Squarespace ("Code" block), Webflow ("Embed"), Shopify (custom Liquid or HTML section). Some builders only allow iframes: use Option B there.
 
-## 3. Change how often it refreshes
+## 3. Refreshing: schedule, "Refresh now" and timestamps
 
-Open `.github/workflows/refresh.yml` on GitHub (pencil icon) and edit the `cron` lines. Times are **UTC**.
+**Purchase and Refinance.** The dashboard has a Purchase / Refinance toggle. `https://israelsanche.github.io/mortgage-rate-tracker/#refinance` opens it on Refinance. Lenders that publish only one kind of rate appear only under that one (for example SoFi shows purchase only), and a lender that publishes one set of rates for both (Navy Federal) appears in both with a note.
 
-Currently:
+**What the top of the page tells you**
+
+* *Rates collected*: when the rates were last read from the lenders, and whether that was a scheduled run, a manual run or a site update. "run details" opens that run on GitHub.
+* *Page checked*: when your browser last loaded the data file.
+* A yellow warning appears if the data is more than 18 hours old (the longest normal gap overnight or over a weekend is about 16 hours), meaning the schedule has probably stopped.
+
+**The two buttons**
+
+* **Refresh now** reloads the newest data file immediately. It does not contact the lenders. (The page also reloads it by itself every 15 minutes.)
+* **Run a new collection** opens the workflow on GitHub. Sign in as the repository owner, click **Run workflow**, then **Run workflow** again. A run takes about 2 to 3 minutes; then click **Refresh now**. This is the only safe way to force a collection from a public web page: a one-click button would need a GitHub access key stored in the page where anyone could copy it and misuse your repository.
+
+**Schedule.** Open `.github/workflows/refresh.yml` on GitHub (pencil icon) and edit the `cron` lines. Times are **UTC**. Currently:
 
 | When (UTC) | Roughly (US Eastern, winter) |
 |---|---|
-| Weekdays 13:30, 16:00, 19:00, 22:00 | 8:30am, 11am, 2pm, 5pm |
-| Weekends 16:00 | 11am |
+| Weekdays 12:17, 13:43, 14:17, 16:17, 18:17, 20:17, 22:17 | 7:17am to 5:17pm, about every 2 hours |
+| Weekends 15:23, 19:23, 23:23 | 10:23am, 2:23pm, 6:23pm |
+
+The minutes are deliberately odd: GitHub delays or skips scheduled jobs at :00 and :30 when it is busy.
 
 Examples:
 
-* Once a day at 14:00 UTC, every day: `- cron: "0 14 * * *"` (delete the other lines)
-* Every 2 hours on weekdays from 12:00 to 22:00 UTC: `- cron: "0 12-22/2 * * 1-5"`
+* Once a day at 14:17 UTC: `- cron: "17 14 * * *"` (delete the other lines)
+* Every 2 hours on weekdays from 12:17 to 22:17 UTC: `- cron: "17 12-22/2 * * 1-5"`
 
 Notes:
 
-* GitHub's shortest allowed interval is 5 minutes, and scheduled runs often start 5 to 20 minutes late. Lenders mostly change rates once or twice a day (many post about 10am Eastern), so more than hourly adds little.
-* To refresh right now: **Actions** tab, **Refresh mortgage rates**, **Run workflow**.
-* GitHub can pause scheduled jobs in a *public* repository after 60 days with no repository activity. The refresh job commits new data whenever rates change, which normally counts as activity, but if the Actions tab ever shows scheduled runs disabled, click **Enable workflow**.
+* GitHub documents that scheduled runs can start late, and under heavy load may be dropped. If the yellow warning appears, use **Run a new collection**.
+* Every change you push to `docs/`, `scraper/` or `lenders.json` also triggers a collection.
+* GitHub can pause scheduled jobs in a *public* repository after 60 days with no repository activity. The refresh job commits data whenever it runs, which normally counts as activity, but if the Actions tab ever shows scheduled runs disabled, click **Enable workflow**.
 
 ## 4. When a lender shows "Stale"
 
@@ -92,7 +106,7 @@ The last command saves the page's visible text to `scraper/test/fixtures/example
 
 1. In `scraper/parsers.mjs`, copy the parser closest to the new page (`citizens` for label-then-values pages, `usbank` for tables with section headings), rename it, and adjust it to read your saved text. Add it to the `PARSERS` list at the bottom.
 2. In `scraper/test/parsers.test.mjs`, add the lender to `EXPECT` with the rates you can see on the page.
-3. In `lenders.json`, add `{ "id": "...", "name": "...", "category": "...", "url": "...", "parser": "examplelender" }`.
+3. In `lenders.json`, add `{ "id": "...", "name": "...", "category": "...", "url": "...", "parser": "examplelender" }`. If the lender also publishes refinance rates, add a `views` entry: `"views": { "purchase": {}, "refinance": { "url": "https://..." } }`. Use `{ "click": { "text": "Refinance" } }` when refinance is a tab on the same page, or `{ "samePage": true }` when both are on the purchase page (then your reader uses the `purpose` argument to pick the right rows; see the `usaa` reader). Capture the refinance page the same way (`npm run capture`) and add it to the tests.
 4. Check: `npm test` then `ONLY=examplelender DRY_RUN=1 npm run scrape`.
 5. Commit and push. The site rebuilds itself.
 
@@ -104,6 +118,7 @@ Run everything locally with `npm run scrape`, then `npm run preview` to see the 
 
 * **These are advertised sample rates, not quotes.** Each lender assumes its own borrower (credit score, down payment, points, ZIP). Only compare APR and points together. The dashboard says this on every page.
 * **Not every big lender publishes a rate.** When this was built, 14 of the 25 lenders checked (including Bank of America, loanDepot, PennyMac, Freedom, Citi, Guild and Guaranteed Rate) showed no readable rate on a public page and quote only after you enter your details. They are listed with links; they are not guessed.
+* **Refinance rates** use each lender's own example (balance, equity, cash-out or not), so compare refinance rates only on APR and points, and check whether a row is a cash-out or streamline product (the label says).
 * **Membership lenders** (Navy Federal, USAA, PenFed) show rates only some borrowers can get, and Navy Federal's are "as low as" rates. USAA and PenFed do not state the loan term next to some rates, so those appear in their lender's detail card but not in the 30-year or 15-year rankings.
 * **Terms of use.** Check each lender's website terms about automated access before relying on this for a business. The collector is gentle (one or two visits per lender per run, a few runs a day), but permission is the lender's call.
 * **Advertising rules.** If you show rates publicly on a business website, a quick review by your compliance contact or attorney is wise. Each rate is attributed to its lender and carries a disclaimer, and the dashboard links to each lender's own page, but this guide is not legal advice.
@@ -120,5 +135,5 @@ Run everything locally with `npm run scrape`, then `npm run preview` to see the 
 | `scraper/parsers.mjs` | One reader per lender |
 | `scraper/scrape.mjs` | The collector |
 | `scraper/capture.mjs` | Helper that saves a page's text for building a reader |
-| `scraper/test/` | Saved lender pages and tests, so a code mistake can't publish bad numbers |
+| `scraper/test/` | Saved lender pages (purchase and refinance) and tests, so a code mistake can't publish bad numbers |
 | `.github/workflows/refresh.yml` | The schedule and publishing steps |

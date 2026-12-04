@@ -44,6 +44,39 @@ test("wellsfargo parser also handles column headings between label and numbers",
   assert.equal(get(res, "fixed15").apr, 6.776);
 });
 
+// Refinance views: [parser, fixture, expectations]. Same-page lenders reuse their purchase fixture with purpose "refinance".
+const REFI = [
+  ["rocket", "rocket_refi", { fixed30: [6.875, 7.171], fha30: [6.625, 7.532] }],
+  ["chase", "chase_refi", { fixed30: [6.625, 6.804], fixed15: [5.99, 6.284] }],
+  ["wellsfargo", "wellsfargo_refi", { fixed15: [6.5, 6.755] }],
+  ["usbank", "usbank_refi", { fixed30: [7.375, 7.535], fixed15: [6.625, 6.918] }],
+  ["better", "better_refi", { fixed30: [6.75, 7.026], fixed20: [6.49, 6.813], fixed15: [6.0, 6.422] }],
+  ["citizens", "citizens_refi", { fixed30: [7.5, 7.63], fixed15: [6.75, 6.871] }],
+  ["usaa", "usaa", { va_irrrl: [6.75, 6.984], va_cashout: [6.75, 7.302], fixed_na: [7.375, 7.592] }],
+  ["veteransunited", "veteransunited", { va30_cashout: [7.125, 7.462], va30_irrrl: [6.875, 7.18], vajumbo30_irrrl: [6.99, 7.285] }],
+  ["penfed", "penfed", { va_irrrl: [7.0, 7.189] }],
+];
+for (const [lender, fixture, checks] of REFI) {
+  test(`${lender} refinance rates are read separately from purchase rates`, () => {
+    const res = PARSERS[lender](fx(fixture), "refinance");
+    for (const [key, want] of Object.entries(checks)) {
+      const p = get(res, key);
+      assert.ok(p, `${lender}: missing refinance ${key} (have ${res.products.map((x) => x.key).join(", ")})`);
+      assert.equal(p.rate, want[0], `${lender} refinance ${key} rate`);
+      assert.equal(p.apr, want[1], `${lender} refinance ${key} APR`);
+    }
+    assert.deepEqual(validateProducts(res.products), []);
+  });
+}
+
+test("same-page lenders do not leak refinance rows into purchase (or the reverse)", () => {
+  const vuP = PARSERS.veteransunited(fx("veteransunited"), "purchase").products.map((p) => p.key);
+  assert.ok(vuP.includes("va30") && !vuP.some((k) => /cashout|irrrl/.test(k)));
+  const usaaP = PARSERS.usaa(fx("usaa"), "purchase").products.map((p) => p.key);
+  assert.ok(usaaP.includes("va_na") && !usaaP.includes("va_irrrl"));
+  assert.equal(PARSERS.penfed(fx("penfed"), "purchase").products.some((p) => p.key === "va_irrrl"), false);
+});
+
 test("a page with no rates yields no products (so the scraper reports a failure, never zeros)", () => {
   for (const [name, parse] of Object.entries(PARSERS)) {
     assert.equal(parse("Skip to content\nWelcome\nCall us today").products.length, 0, name);

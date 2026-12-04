@@ -94,8 +94,10 @@ export function rocket(text) {
   const lines = toLines(text);
   const out = [];
   for (const b of blocksFrom(lines, /^\d{1,2}-year (fixed|FHA|VA|jumbo fixed|jumbo)$/i)) {
-    const rate = valueAfter(b.win, /^rate$/i, pctOf);
-    const apr = valueAfter(b.win, /^apr$/i, pctOf);
+    // Rocket sometimes shows a small badge such as "0.125%" between the label and the real rate: skip anything that cannot be a rate.
+    const plausible = (t) => { const v = pctOf(t); return v !== null && v >= 1.5 ? v : null; };
+    const rate = valueAfter(b.win, /^rate$/i, plausible);
+    const apr = valueAfter(b.win, /^apr$/i, plausible);
     const points = valueAfter(b.win, /^points$/i, numOf);
     if (rate !== null) out.push(product(b.label, rate, apr, points));
   }
@@ -162,9 +164,23 @@ export function usbank(text) {
 }
 
 export function better(text) {
-  const m = text.match(
-    /30-year fixed mortgage rate in (\d{5}) is (\d{1,2}\.\d+)% \((\d{1,2}\.\d+)% APR\) with ([\d.]+) points/i
-  );
+  const lines = toLines(text);
+  const out = [];
+  // Refinance page layout: "Term / 30-yr fixed / See my rates / Rate / 6.750% / APR / 7.026% / Points (cost) / 2.31 ($8,085)"
+  const termIdx = [];
+  lines.forEach((l, i) => l === "Term" && termIdx.push(i));
+  termIdx.forEach((start, n) => {
+    const win = lines.slice(start + 1, Math.min(termIdx[n + 1] ?? lines.length, start + 14));
+    const label = win[0];
+    if (!/^\d{1,2}(-yr|\/\d)/i.test(label || "")) return;
+    const rate = valueAfter(win, /^Rate$/i, pctOf);
+    const apr = valueAfter(win, /^APR$/i, pctOf);
+    const points = valueAfter(win, /^Points/i, numOf);
+    if (rate !== null) out.push(product(label, rate, apr, points));
+  });
+  if (out.length) return { products: dedupe(out), asOf: null };
+  // Purchase page: a single example sentence for one ZIP code.
+  const m = text.match(/30-year fixed mortgage rate in (\d{5}) is (\d{1,2}\.\d+)% \((\d{1,2}\.\d+)% APR\) with ([\d.]+) points/i);
   if (!m) return { products: [], asOf: null };
   return {
     products: [product("30-year fixed", parseFloat(m[2]), parseFloat(m[3]), parseFloat(m[4]))],
@@ -193,11 +209,11 @@ export function citizens(text) {
     const pts = (b.win.find((l) => /^Points:/i.test(l)) || "").replace(/^Points:/i, "");
     if (rate !== null) out.push(product(b.label.replace(/ Rate$/i, ""), rate, apr, numOf(pts)));
   }
-  const asOf = (text.match(/Rates effective as of ([\d/]+ [\d:]+ [AP]M [A-Z]{2,3})/i) || [])[1] || null;
+  const asOf = (text.match(/Rates (?:listed are )?effective as of ([\d/]+ [\d:]+ [AP]M [A-Z]{2,3})/i) || [])[1] || null;
   return { products: dedupe(out), asOf };
 }
 
-export function navyfederal(text) {
+export function navyfederal(text, purpose = "purchase") {
   const lines = toLines(text);
   let ctx = null;
   const out = [];
@@ -214,17 +230,25 @@ export function navyfederal(text) {
     out.push(product(label, rate, apr, points));
   });
   const asOf = (text.match(/Rates as of ([A-Za-z]{3} \d{2}, \d{4} ET)/i) || [])[1] || null;
-  return { products: dedupe(out), asOf, note: "Rates are 'as low as'." };
+  return { products: dedupe(out), asOf, note: "Rates are 'as low as'." + (purpose === "refinance" ? " Navy Federal publishes one set of rates for purchase and refinance." : "") };
 }
 
-export function usaa(text) {
+export function usaa(text, purpose = "purchase") {
   const lines = toLines(text);
-  const labels = [
-    [/^VA purchase loan/i, "VA purchase loan", "va_na"],
-    [/^VA jumbo purchase loan/i, "VA jumbo purchase loan", "vajumbo_na"],
-    [/^Conventional purchase loan/i, "Conventional purchase loan", "fixed_na"],
-    [/^Low down payment purchase loan/i, "Low down payment purchase loan", "lowdown_na"],
-  ];
+  const labels = {
+    purchase: [
+      [/^VA purchase loan/i, "VA purchase loan", "va_na", "va"],
+      [/^VA jumbo purchase loan/i, "VA jumbo purchase loan", "vajumbo_na", "vajumbo"],
+      [/^Conventional purchase loan/i, "Conventional purchase loan", "fixed_na", "fixed"],
+      [/^Low down payment purchase loan/i, "Low down payment purchase loan", "lowdown_na", "lowdown"],
+    ],
+    refinance: [
+      [/^VA Interest Rate Reduction Refinance/i, "VA streamline refinance (IRRRL)", "va_irrrl", "va"],
+      [/^VA cash-out refinance loan/i, "VA cash-out refinance", "va_cashout", "va"],
+      [/^Conventional refinance loan/i, "Conventional refinance loan", "fixed_na", "fixed"],
+      [/^Conventional cash-out loan/i, "Conventional cash-out refinance", "fixed_cashout", "fixed"],
+    ],
+  }[purpose] || [];
   const out = [];
   lines.forEach((l, i) => {
     const hit = labels.find(([re]) => re.test(l));
@@ -236,7 +260,7 @@ export function usaa(text) {
       out.push({
         key: hit[2],
         label: hit[1],
-        loan_type: hit[2].replace(/_na$/, ""),
+        loan_type: hit[3],
         term_years: null,
         rate: pcts[0],
         apr: pcts[1] ?? null,
@@ -247,14 +271,17 @@ export function usaa(text) {
   return { products: dedupe(out), asOf: null };
 }
 
-export function penfed(text) {
+export function penfed(text, purpose = "purchase") {
   const lines = toLines(text);
-  const labels = [
-    [/^Conventional Loan\d?$/i, "Conventional loan", "fixed_na"],
-    [/^FHA Loan\d?$/i, "FHA loan", "fha_na"],
-    [/^VA Loan\d?$/i, "VA loan", "va_na"],
-    [/^Jumbo ARM\d?$/i, "Jumbo ARM", "arm_jumbo"],
-  ];
+  const labels = {
+    purchase: [
+      [/^Conventional Loan\d?$/i, "Conventional loan", "fixed_na", "fixed"],
+      [/^FHA Loan\d?$/i, "FHA loan", "fha_na", "fha"],
+      [/^VA Loan\d?$/i, "VA loan", "va_na", "va"],
+      [/^Jumbo ARM\d?$/i, "Jumbo ARM", "arm_jumbo", "arm"],
+    ],
+    refinance: [[/^VA Refi Loan\d?$/i, "VA streamline refinance", "va_irrrl", "va"]],
+  }[purpose] || [];
   const out = [];
   lines.forEach((l, i) => {
     const hit = labels.find(([re]) => re.test(l));
@@ -263,30 +290,39 @@ export function penfed(text) {
     const rate = valueAfter(win, /^Interest Rate$/i, pctOf);
     const apr = valueAfter(win, /^APR$/i, pctOf);
     if (rate !== null) {
-      out.push({
-        key: hit[2],
-        label: hit[1],
-        loan_type: hit[2].split("_")[0].replace(/fixed/, "fixed"),
-        term_years: null,
-        rate,
-        apr,
-        points: null,
-      });
+      out.push({ key: hit[2], label: hit[1], loan_type: hit[3], term_years: null, rate, apr, points: null });
     }
   });
   return { products: dedupe(out), asOf: null, note: "Rates update weekdays around 10:15am ET." };
 }
 
-export function veteransunited(text) {
+export function veteransunited(text, purpose = "purchase") {
   const lines = toLines(text);
   const out = [];
-  const row = /^(\d{1,2}-Year [A-Za-z ]*VA[A-Za-z ]* Purchase)\s+(\d{1,2}\.\d+)%\s+(\d{1,2}\.\d+)%$/i;
+  const row = /^(\d{1,2}-Year [A-Za-z() -]+?)\s+(\d{1,2}\.\d+)%\s+(\d{1,2}\.\d+)%$/i;
   lines.forEach((l, i) => {
     const m = l.match(row);
     if (!m) return;
+    const label = m[1];
+    const isRefi = /Refinance$/i.test(label);
+    if ((purpose === "refinance") !== isRefi) return;
+    if (!isRefi && !/Purchase$/i.test(label)) return;
     const next = lines[i + 1] || "";
     const points = /^\d+\.\d+$/.test(next) ? parseFloat(next) : null;
-    out.push(product(m[1].replace(/ Purchase$/i, ""), parseFloat(m[2]), parseFloat(m[3]), points));
+    const rate = parseFloat(m[2]), apr = parseFloat(m[3]);
+    if (!isRefi) {
+      out.push(product(label.replace(/ Purchase$/i, ""), rate, apr, points));
+    } else {
+      const jumbo = /jumbo/i.test(label);
+      const kind = /streamline|irrrl/i.test(label) ? "irrrl" : "cashout";
+      out.push({
+        key: `${jumbo ? "vajumbo" : "va"}30_${kind}`,
+        label: label.replace(/ Refinance$/i, ""),
+        loan_type: jumbo ? "vajumbo" : "va",
+        term_years: 30,
+        rate, apr, points,
+      });
+    }
   });
   const asOf = (text.match(/As of today, ([A-Za-z]+ \d{1,2}[a-z]{2}, \d{4})/i) || [])[1] || null;
   return { products: dedupe(out), asOf, note: "VA loans, 720 credit score." };

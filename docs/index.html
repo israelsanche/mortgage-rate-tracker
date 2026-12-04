@@ -34,6 +34,12 @@
   .card .v{font:700 32px/1.1 Georgia,serif;margin-top:6px}
   .card .d{font-size:13px;color:var(--muted);margin-top:4px}
   .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:26px 0 10px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:7px 20px;border-radius:999px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{color:#06231b}}
+  .purposeRow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:26px 0 12px}
+  .purposeRow .hint{margin:0}
   .tabs{display:flex;flex-wrap:wrap;gap:6px}
   .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
   .tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -47,7 +53,7 @@
   tr.best td{background:var(--accent-soft)}
   tr.dim td{opacity:.55}
   .rank{color:var(--muted);width:34px}
-  .lender{font-weight:600} .lender small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .lender{font-weight:600} .lender small{display:block;font-weight:400;color:var(--muted);font-size:12px;white-space:normal;max-width:340px;line-height:1.35}
   .rate{font:700 18px Georgia,serif}
   .chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
   .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
@@ -95,7 +101,11 @@
 
   <section class="cards" id="cards" aria-label="Highlights"></section>
 
-  <div class="bar">
+  <div class="purposeRow">
+    <div class="seg" id="seg" role="group" aria-label="Purchase or refinance"></div>
+    <p class="hint" id="purposeHint"></p>
+  </div>
+  <div class="bar" style="margin-top:0">
     <div class="tabs" id="tabs" role="group" aria-label="Loan type"></div>
     <label class="sort">Rank by
       <select id="sortBy"><option value="apr">APR (lowest first)</option><option value="rate">Interest rate (lowest first)</option></select>
@@ -105,7 +115,7 @@
   <p class="note" id="tblNote"></p>
 
   <h2>Rate trend</h2>
-  <p class="hint">Lowest advertised 30-year fixed rate among lenders reporting that day, against the Freddie Mac weekly national average.</p>
+  <p class="hint">Lowest advertised 30-year fixed purchase rate among lenders reporting that day, against the Freddie Mac weekly national average.</p>
   <div class="trend" id="trend"></div>
 
   <h2>Every lender, every product</h2>
@@ -128,8 +138,8 @@ const TABS = [
   {id:"fixed15", label:"15-yr fixed", keys:["fixed15"]},
   {id:"fixed20", label:"20-yr fixed", keys:["fixed20"]},
   {id:"fha30", label:"FHA 30-yr", keys:["fha30"]},
-  {id:"va30", label:"VA 30-yr", keys:["va30"]},
-  {id:"jumbo", label:"Jumbo", keys:["jumbo30","jumbo15","vajumbo30"]},
+  {id:"va30", label:"VA 30-yr", match:k=>k.startsWith("va30")},
+  {id:"jumbo", label:"Jumbo", match:k=>k.startsWith("jumbo")||k.startsWith("vajumbo")},
   {id:"arm", label:"Adjustable (ARM)", match:k=>k.startsWith("arm_")},
 ];
 const STALE_HOURS = 36;
@@ -146,12 +156,21 @@ function ago(iso){
 }
 let DATA=null, HIST=null, tab="fixed30";
 
-function productsFor(l, t){
+let purpose = /refi/i.test(location.hash) ? "refinance" : "purchase";
+const PNAME = {purchase:"purchase", refinance:"refinance"};
+function viewOf(l, pu){
+  if (l.views && l.views[pu]) return l.views[pu];
+  if (pu==="purchase" && l.status!=="no_public_rate") return {status:l.status,last_success_at:l.last_success_at,error:l.error,rates_as_of:l.rates_as_of,note:l.parser_note};
+  return null;
+}
+function productsFor(l, t, pu){
+  pu = pu || purpose;
   const match = t.match ? p => t.match(p.key) : p => t.keys.includes(p.key);
-  return (l.products||[]).filter(match);
+  return (l.products||[]).filter(p => (p.purpose||"purchase")===pu && match(p));
 }
 function best(ps, by){ return ps.slice().sort((a,b)=> (a[by]??99)-(b[by]??99) || a.rate-b.rate)[0]; }
-function fresh(l){ return l.status!=="no_public_rate" && ageH(l.last_success_at) <= STALE_HOURS; }
+function freshFor(l, pu){ const v = viewOf(l,pu); return !!v && ageH(v.last_success_at) <= STALE_HOURS; }
+function fresh(l){ return freshFor(l, purpose); }
 
 function rows(t, by){
   const out=[];
@@ -163,44 +182,70 @@ function rows(t, by){
   return out;
 }
 
-function renderCards(){
-  const reporting = DATA.lenders.filter(l=>l.status!=="no_public_rate");
-  const live = reporting.filter(fresh);
-  const r30 = rows(TABS[0],"apr").filter(r=>r.fresh), r15 = rows(TABS[1],"apr").filter(r=>r.fresh);
-  const avg = r30.length ? r30.reduce((s,r)=>s+r.p.rate,0)/r30.length : null;
-  const b = DATA.benchmark;
-  const card = (k,v,d)=>`<div class="card"><div class="k">${k}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`;
-  $("#cards").innerHTML =
-    card("Lowest 30-yr APR", r30[0]?pct3(r30[0].p.apr):"–", r30[0]?`${esc(r30[0].l.name)} · rate ${pct(r30[0].p.rate)}`:"No fresh data") +
-    card("Lowest 15-yr APR", r15[0]?pct3(r15[0].p.apr):"–", r15[0]?`${esc(r15[0].l.name)} · rate ${pct(r15[0].p.rate)}`:"No fresh data") +
-    card("Average 30-yr rate", avg==null?"–":pct3(avg), `across ${r30.length} lender${r30.length===1?"":"s"}`) +
-    card("Freddie Mac 30-yr avg", b?pct(b.fixed30):"–", b?`week of ${esc(b.week_of)} · 15-yr ${pct(b.fixed15)}`:"unavailable") +
-    card("Lenders reporting", `${live.length}<span style="font-size:18px;color:var(--muted)"> / ${DATA.lenders.length}</span>`, `${DATA.lenders.length-reporting.length} publish no public rate`);
+function renderSeg(){
+  $("#seg").innerHTML = ["purchase","refinance"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===purpose}">${p==="purchase"?"Purchase":"Refinance"}</button>`).join("");
+  $("#seg").onclick = e => { const b=e.target.closest("button"); if(!b||b.dataset.p===purpose) return; purpose=b.dataset.p;
+    try{ history.replaceState(null,"",purpose==="refinance"?"#refinance":location.pathname+location.search); }catch(e){}
+    renderAll(); };
+  $("#purposeHint").textContent = purpose==="purchase"
+    ? "Rates advertised for buying a home."
+    : "Rates advertised for refinancing an existing mortgage. Each lender uses its own example balance and equity, and some show cash-out rates separately.";
 }
 
+function renderCards(){
+  const reporting = DATA.lenders.filter(l=>l.status!=="no_public_rate");
+  const live = reporting.filter(l=>fresh(l) && (l.products||[]).some(p=>(p.purpose||"purchase")===purpose));
+  const r30 = rows(TABS[0],"apr").filter(r=>r.fresh), r15 = rows(TABS[1],"apr").filter(r=>r.fresh);
+  const avg = r30.length ? r30.reduce((s,r)=>s+r.p.rate,0)/r30.length : null;
+  const b = DATA.benchmark, nm = PNAME[purpose];
+  const card = (k,v,d)=>`<div class="card"><div class="k">${k}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`;
+  let fourth;
+  if (purpose==="purchase"){
+    fourth = card("Freddie Mac 30-yr avg", b?pct(b.fixed30):"–", b?`week of ${esc(b.week_of)} · 15-yr ${pct(b.fixed15)}`:"unavailable");
+  } else {
+    const diffs=[]; for (const l of reporting){ if(!freshFor(l,"purchase")||!freshFor(l,"refinance")) continue;
+      const g=pu=>(l.products||[]).find(p=>(p.purpose||"purchase")===pu&&p.key==="fixed30"); const a=g("purchase"),c=g("refinance"); if(a&&c) diffs.push(c.rate-a.rate); }
+    const m = diffs.length ? diffs.reduce((x,y)=>x+y,0)/diffs.length : null;
+    fourth = card("Refinance vs purchase", m==null?"–":(m>0?"+":"")+m.toFixed(2)+" pts", diffs.length?`average 30-yr rate difference, ${diffs.length} lenders`:"needs lenders with both");
+  }
+  const noRefi = reporting.length - live.length;
+  $("#cards").innerHTML =
+    card(`Lowest 30-yr ${nm} APR`, r30[0]?pct3(r30[0].p.apr):"–", r30[0]?`${esc(r30[0].l.name)} · rate ${pct(r30[0].p.rate)}`:"No fresh data") +
+    card(`Lowest 15-yr ${nm} APR`, r15[0]?pct3(r15[0].p.apr):"–", r15[0]?`${esc(r15[0].l.name)} · rate ${pct(r15[0].p.rate)}`:"No fresh data") +
+    card(`Average 30-yr ${nm} rate`, avg==null?"–":pct3(avg), `across ${r30.length} lender${r30.length===1?"":"s"}`) +
+    fourth +
+    card("Lenders reporting", `${live.length}<span style="font-size:18px;color:var(--muted)"> / ${DATA.lenders.length}</span>`,
+      purpose==="purchase" ? `${DATA.lenders.length-reporting.length} publish no public rate` : `${DATA.lenders.length-live.length} publish no refinance rate`);
+}
+
+function availableTabs(){ return TABS.filter(t=>rows(t,"apr").length>0); }
 function renderTabs(){
-  $("#tabs").innerHTML = TABS.map(t=>`<button class="tab" data-t="${t.id}" aria-pressed="${t.id===tab}">${t.label}</button>`).join("");
+  const av = availableTabs(); if (!av.some(t=>t.id===tab) && av.length) tab = av[0].id;
+  $("#tabs").innerHTML = av.map(t=>`<button class="tab" data-t="${t.id}" aria-pressed="${t.id===tab}">${t.label}</button>`).join("");
   $("#tabs").onclick = e => { const b=e.target.closest("button"); if(!b) return; tab=b.dataset.t; renderTabs(); renderTable(); };
 }
 
-function statusChip(l){
-  if (l.status==="ok" && fresh(l)) return `<span class="chip">Live</span>`;
-  if (l.status==="stale" || !fresh(l)) return `<span class="chip warn" title="${esc(l.error||"")}">Stale · ${ago(l.last_success_at)}</span>`;
+function statusChip(l, pu){
+  const v = viewOf(l, pu || purpose);
+  if (v && v.status==="ok" && freshFor(l, pu || purpose)) return `<span class="chip">Live</span>`;
+  if (v && (v.status==="stale" || !freshFor(l, pu || purpose))) return `<span class="chip warn" title="${esc(v.error||"")}">Stale · ${ago(v.last_success_at)}</span>`;
   return `<span class="chip bad">Error</span>`;
 }
 
 function renderTable(){
-  const by = $("#sortBy").value, t = TABS.find(x=>x.id===tab), rs = rows(t,by), bm = DATA.benchmark;
-  const bmv = bm ? (tab==="fixed30"?bm.fixed30: tab==="fixed15"?bm.fixed15:null) : null;
+  const by = $("#sortBy").value, t = TABS.find(x=>x.id===tab) || TABS[0], rs = rows(t,by), bm = DATA.benchmark;
+  const bmv = purpose==="purchase" && bm ? (tab==="fixed30"?bm.fixed30: tab==="fixed15"?bm.fixed15:null) : null;
   $("#tbl").querySelector("thead").innerHTML = `<tr><th class="rank">#</th><th>Lender</th><th>Rate</th><th>APR</th><th class="hide-s">Points</th>${bmv!=null?'<th class="hide-s">vs Freddie</th>':""}<th class="hide-s">Source status</th></tr>`;
   const tb = $("#tbl").querySelector("tbody");
-  if(!rs.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No lender currently publishes this product.</td></tr>`; $("#tblNote").textContent=""; return; }
+  if(!rs.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No lender currently publishes this ${PNAME[purpose]} product.</td></tr>`; $("#tblNote").textContent=""; return; }
   let n=0;
   tb.innerHTML = rs.map((r,i)=>{
     const rank = r.fresh ? ++n : "";
     const d = bmv!=null ? r.p.rate - bmv : null;
     const dtxt = d==null?"": `<td class="hide-s num delta ${d>0?"up":"down"}">${d>0?"+":""}${d.toFixed(2)}</td>`;
-    const label = (t.id==="jumbo"||t.id==="arm") ? `<small>${esc(r.p.label)}</small>` : `<small>${esc(r.l.category)}${r.l.note ? " · " + esc(r.l.note) : ""}</small>`;
+    const v = viewOf(r.l, purpose);
+    const extra = [r.l.note, v && v.note].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(" · ");
+    const label = t.match ? `<small>${esc(r.p.label)}</small>` : `<small>${esc(r.l.category)}${extra ? " · " + esc(extra) : ""}</small>`;
     return `<tr class="${r.fresh&&n===1?"best":""} ${r.fresh?"":"dim"}">
       <td class="rank num">${rank}</td>
       <td class="lender"><a href="${esc(r.l.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(r.l.name)}</a>${label}</td>
@@ -208,18 +253,31 @@ function renderTable(){
       <td class="num hide-s">${r.p.points==null?"–":r.p.points}</td>${dtxt}
       <td class="hide-s">${statusChip(r.l)}</td></tr>`;
   }).join("");
-  $("#tblNote").textContent = "Stale rows (no successful refresh in " + STALE_HOURS + "+ hours) are dimmed and left out of rankings and highlights. 'vs Freddie' is the lender's rate minus the Freddie Mac weekly average, in percentage points.";
+  let note = "Stale rows (no successful refresh in " + STALE_HOURS + "+ hours) are dimmed and left out of rankings and highlights." + (bmv!=null ? " 'vs Freddie' is the lender's rate minus the Freddie Mac weekly average, in percentage points." : "");
+  if (purpose==="refinance"){
+    const missing = DATA.lenders.filter(l=>l.status!=="no_public_rate" && !viewOf(l,"refinance")).map(l=>l.name);
+    if (missing.length) note += " No separate refinance rates published by: " + missing.join(", ") + ".";
+  }
+  $("#tblNote").textContent = note;
 }
 
+function productTable(ps){
+  return ps.length ? `<table class="mini"><thead><tr><th>Product</th><th>Rate</th><th>APR</th><th>Points</th></tr></thead><tbody>${
+    ps.map(p=>`<tr><td>${esc(p.label)}</td><td class="num">${pct3(p.rate)}</td><td class="num">${pct3(p.apr)}</td><td class="num">${p.points==null?"–":p.points}</td></tr>`).join("")}</tbody></table>` : '<div class="empty">No rates stored yet.</div>';
+}
 function renderLenders(){
   const list = DATA.lenders.filter(l=>l.status!=="no_public_rate").slice().sort((a,b)=>a.name.localeCompare(b.name));
   $("#lenders").innerHTML = list.map(l=>{
-    const ps = (l.products||[]).slice().sort((a,b)=>a.rate-b.rate);
-    const notes = [l.note, l.parser_note, l.rates_as_of ? "Rates as of " + l.rates_as_of : null].filter(Boolean).map(esc).join(" · ");
-    return `<details class="lc"><summary><span><b>${esc(l.name)}</b> <span class="sort">${esc(l.category)}</span></span><span>${statusChip(l)}</span></summary>
-      <div class="in">${ps.length?`<table class="mini"><thead><tr><th>Product</th><th>Rate</th><th>APR</th><th>Points</th></tr></thead><tbody>${
-        ps.map(p=>`<tr><td>${esc(p.label)}</td><td class="num">${pct3(p.rate)}</td><td class="num">${pct3(p.apr)}</td><td class="num">${p.points==null?"–":p.points}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No rates stored yet.</div>'}
-      <p class="note">${notes}${l.error?`<br><b>Last refresh problem:</b> ${esc(l.error)}`:""}<br>Last successful refresh: ${ago(l.last_success_at)} · <a href="${esc(l.url)}" target="_blank" rel="noopener">Open lender's rate page</a></p></div></details>`;
+    const pus = ["purchase","refinance"].filter(pu=>viewOf(l,pu));
+    const parts = pus.map(pu=>{
+      const v = viewOf(l,pu);
+      const ps = (l.products||[]).filter(p=>(p.purpose||"purchase")===pu).slice().sort((a,b)=>a.rate-b.rate);
+      const notes = [l.note, v.note, v.rates_as_of ? "Rates as of " + v.rates_as_of : null].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).map(esc).join(" · ");
+      return `<h4 style="margin:12px 0 4px;font:700 13px system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">${pu==="purchase"?"Purchase":"Refinance"} ${statusChip(l,pu)}</h4>${productTable(ps)}
+        <p class="note">${notes}${v.error?`<br><b>Last refresh problem:</b> ${esc(v.error)}`:""}<br>Last successful refresh: ${ago(v.last_success_at)}</p>`;
+    }).join("");
+    return `<details class="lc"><summary><span><b>${esc(l.name)}</b> <span class="sort">${esc(l.category)}</span></span><span>${statusChip(l,"purchase")}</span></summary>
+      <div class="in">${parts}<p class="note"><a href="${esc(l.url)}" target="_blank" rel="noopener">Open lender's rate page</a></p></div></details>`;
   }).join("");
 }
 
@@ -246,6 +304,7 @@ function renderTrend(){
     <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Lowest lender rate</span><span><i class="sw" style="background:#c58a1b"></i>Average of lenders</span><span><i class="sw" style="background:var(--muted)"></i>Freddie Mac weekly average</span></div>`;
 }
 
+function renderAll(){ renderSeg(); renderCards(); renderTabs(); renderTable(); renderTrend(); renderLenders(); renderNoList(); }
 const WARN_HOURS = 18; // longest normal gap between scheduled refreshes is about 16 hours (overnight/weekend)
 const TRIGGERS = {schedule:"scheduled run", workflow_dispatch:"manual run", push:"site update", local:"manual run"};
 const fmt = d => new Date(d).toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
@@ -262,7 +321,7 @@ async function load(manual){
   $("#updated").innerHTML = `Rates collected <b>${fmt(gen)}</b> (${ago(gen)})${trig?` · ${trig}`:""}`;
   $("#checked").innerHTML = `Page checked ${new Date().toLocaleTimeString([], {timeStyle:"medium"})}` + (DATA.run_url?` · <a href="${esc(DATA.run_url)}" target="_blank" rel="noopener">run details</a>`:"");
   if (ageH(gen) > WARN_HOURS) $("#updated").innerHTML += `<br><span class="chip warn">Data is more than ${WARN_HOURS} hours old: the automatic refresh may have stopped. Use "Run a new collection".</span>`;
-  renderCards(); renderTabs(); renderTable(); renderTrend(); renderLenders(); renderNoList();
+  renderAll();
   return {ok:true, changed: prevGen !== gen};
 }
 $("#reloadBtn").onclick = async () => {
