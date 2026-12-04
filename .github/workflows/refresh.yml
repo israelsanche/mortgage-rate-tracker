@@ -1,9 +1,10 @@
 name: Refresh mortgage rates
 
-# Times are UTC. GitHub may start scheduled jobs several minutes late.
-#   Weekdays: 12:17, 13:43, 14:17, 16:17, 18:17, 20:17, 22:17 UTC
-#   Weekends: 15:23, 19:23, 23:23 UTC
-# To change how often it runs, edit the cron lines below (see INSTRUCTIONS.md, section 3).
+# Triggers:
+#   * schedule      - GitHub's cron (times are UTC). GitHub may start these late or skip them when busy.
+#   * workflow_dispatch - the "Run workflow" button, and the backup chain in keepalive.yml (about every 100 minutes).
+#   * push          - whenever the site's files change.
+# See INSTRUCTIONS.md, section 3.
 on:
   schedule:
     # Weekdays, 7 runs a day. Odd minutes on purpose: GitHub delays or skips jobs scheduled at :00 and :30 when it is busy.
@@ -11,10 +12,7 @@ on:
     - cron: "43 13 * * 1-5"
     # Weekends: 3 runs a day
     - cron: "23 15,19,23 * * 0,6"
-    # TEMPORARY test slots, used to check that GitHub's scheduler starts runs (to be removed)
-    - cron: "12 21 * * *"
-    - cron: "27 21 * * *"
-  workflow_dispatch:        # the "Run workflow" button in the Actions tab
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -43,20 +41,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A scheduled run right after another run (for example the backup chain) has nothing to add: skip it.
+      - name: Check how old the current data is
+        id: age
+        run: |
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f docs/data/rates.json ]; then
+            gen=$(python3 -c "import json;print(json.load(open('docs/data/rates.json'))['generated_at'])")
+            age=$(( $(date +%s) - $(date -d "$gen" +%s) ))
+            echo "Current data is $age seconds old"
+            if [ "$age" -lt 3000 ]; then skip=true; echo "Fresh enough, skipping this scheduled run."; fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-node@v4
+        if: steps.age.outputs.skip != 'true'
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
+        if: steps.age.outputs.skip != 'true'
 
       - name: Check the page readers against saved lender pages
+        if: steps.age.outputs.skip != 'true'
         run: npm test
 
       - name: Install the browser
+        if: steps.age.outputs.skip != 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Collect rates
+        if: steps.age.outputs.skip != 'true'
         run: npm run scrape
         env:
           USE_CHROME: "1"
@@ -64,6 +80,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
       - name: Save the new data to the repository
+        if: steps.age.outputs.skip != 'true'
         run: |
           git config user.name "rate-bot"
           git config user.email "rate-bot@users.noreply.github.com"
@@ -77,11 +94,14 @@ jobs:
           fi
 
       - uses: actions/configure-pages@v5
+        if: steps.age.outputs.skip != 'true'
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.age.outputs.skip != 'true'
         with:
           path: docs
 
       - name: Publish the site
         id: deploy
+        if: steps.age.outputs.skip != 'true'
         uses: actions/deploy-pages@v4

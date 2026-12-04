@@ -80,6 +80,13 @@ Examples:
 * Once a day at 14:17 UTC: `- cron: "17 14 * * *"` (delete the other lines)
 * Every 2 hours on weekdays from 12:17 to 22:17 UTC: `- cron: "17 12-22/2 * * 1-5"`
 
+**Backup schedule (important).** When this was set up, GitHub's cron did not start a single scheduled run in this repository (checked over about 8 hours and several test slots), although manual and push-triggered runs worked every time. GitHub does not say why, and it documents that scheduled runs can be delayed or dropped. So there is a second, independent mechanism in `.github/workflows/keepalive.yml`: each run starts a collection, waits 100 minutes, then starts the next run of itself using GitHub's built-in token (no keys or secrets of yours). This gives a collection about every 100 minutes, around the clock. Details:
+
+* It uses a free runner that sits waiting between collections. Public repositories have free Actions minutes; if you ever make the repository private, those minutes count against your plan, so disable this workflow (Actions tab, **Keep refreshing**, three-dot menu, **Disable workflow**) or ask me to switch it to a once-a-day schedule.
+* A scheduled run that happens within about 50 minutes of a collection skips itself, so the two mechanisms do not double up.
+* If the chain stops (the Actions tab shows no waiting **Keep refreshing** run), open that workflow and click **Run workflow** to restart it.
+* A more robust (and also free) alternative is an outside timer such as cron-job.org that calls GitHub's workflow-dispatch API with a fine-grained access token limited to this repository's Actions. I did not set that up because it needs a token that only you should create.
+
 Notes:
 
 * GitHub documents that scheduled runs can start late, and under heavy load may be dropped. If the yellow warning appears, use **Run a new collection**.
@@ -136,4 +143,5 @@ Run everything locally with `npm run scrape`, then `npm run preview` to see the 
 | `scraper/scrape.mjs` | The collector |
 | `scraper/capture.mjs` | Helper that saves a page's text for building a reader |
 | `scraper/test/` | Saved lender pages (purchase and refinance) and tests, so a code mistake can't publish bad numbers |
-| `.github/workflows/refresh.yml` | The schedule and publishing steps |
+| `.github/workflows/refresh.yml` | The collection and publishing steps, with GitHub's cron schedule |
+| `.github/workflows/keepalive.yml` | Backup that triggers a collection about every 100 minutes |

@@ -1,0 +1,42 @@
+name: Keep refreshing (backup schedule)
+
+# Backup for GitHub's cron, which can skip scheduled runs. Each run of this workflow:
+#   1. starts a rate collection now (refresh.yml),
+#   2. waits 100 minutes,
+#   3. starts the next run of itself,
+# so a collection happens roughly every 100 minutes even when the cron does not fire.
+#
+# Only one copy waits at a time (the concurrency rule below queues any extra copy behind it).
+# If the chain ever stops (see the Actions tab), click "Run workflow" on this page to restart it.
+# It uses GitHub's own built-in token: no keys or secrets of yours are involved.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 */6 * * *"   # also restarts the chain if it ever stopped
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: keepalive-chain
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - name: Start a rate collection now
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run refresh.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+      - name: Wait 100 minutes
+        run: sleep 6000
+
+      - name: Start the next link of the chain
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run keepalive.yml --repo "$GITHUB_REPOSITORY" --ref main
