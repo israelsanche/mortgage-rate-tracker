@@ -93,9 +93,20 @@ async function main() {
   const only = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
 
   const targets = config.lenders.filter((l) => l.parser && (!only || only.has(l.id)));
-  const launchOpts = { headless: true, args: ["--no-sandbox"] };
+  // Prefer a real Google Chrome when available (GitHub's runners have one): some lender sites refuse the
+  // bundled test browser. Falls back to Playwright's own Chromium.
+  const launchOpts = { headless: true, args: ["--no-sandbox", "--disable-http2"] };
   if (process.env.CHROME_PATH) launchOpts.executablePath = process.env.CHROME_PATH;
-  const browser = await chromium.launch(launchOpts);
+  let browser;
+  if (!process.env.CHROME_PATH && process.env.USE_CHROME) {
+    try {
+      browser = await chromium.launch({ ...launchOpts, channel: "chrome" });
+      log("using installed Google Chrome");
+    } catch (e) {
+      log("Google Chrome not available, using bundled Chromium:", String(e.message).split("\n")[0]);
+    }
+  }
+  browser = browser || (await chromium.launch(launchOpts));
 
   const results = new Map();
   let next = 0;

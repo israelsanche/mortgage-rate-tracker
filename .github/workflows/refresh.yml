@@ -53,6 +53,8 @@ jobs:
 
       - name: Collect rates
         run: npm run scrape
+        env:
+          USE_CHROME: "1"
 
       - name: Save the new data to the repository
         run: |
