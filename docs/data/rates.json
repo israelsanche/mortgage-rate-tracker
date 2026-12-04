@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-04T21:03:43.653Z",
+ "generated_at": "2026-12-04T21:17:20.090Z",
  "trigger": "push",
- "run_url": "https://github.com/israelsanche/mortgage-rate-tracker/actions/runs/47424622665",
+ "run_url": "https://github.com/israelsanche/mortgage-rate-tracker/actions/runs/47426951574",
  "schedule_note": "Refreshed automatically by GitHub Actions (see .github/workflows/refresh.yml).",
  "benchmark": {
   "name": "Freddie Mac weekly average",
@@ -18,8 +18,8 @@
    "url": "https://www.rocketmortgage.com/mortgage-rates",
    "note": null,
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": null,
    "parser_note": null,
    "error": null,
@@ -128,16 +128,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": null,
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": null,
      "error": null
@@ -151,8 +151,8 @@
    "url": "https://www.chase.com/personal/mortgage/mortgage-rates",
    "note": null,
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": "10:12 AM ET, December 4th, 2026",
    "parser_note": null,
    "error": null,
@@ -261,16 +261,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "10:12 AM ET, December 4th, 2026",
      "note": null,
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": null,
      "error": null
@@ -284,8 +284,8 @@
    "url": "https://www.wellsfargo.com/mortgage/rates/",
    "note": null,
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": "12/04/2026 10:15 AM Eastern Standard Time",
    "parser_note": null,
    "error": null,
@@ -374,16 +374,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "12/04/2026 10:15 AM Eastern Standard Time",
      "note": null,
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "12/04/2026 10:15 AM Eastern Standard Time",
      "note": null,
      "error": null
@@ -397,8 +397,8 @@
    "url": "https://www.usbank.com/home-loans/mortgage/mortgage-rates.html",
    "note": null,
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": "12/04/2026",
    "parser_note": "Assumes a 740+ FICO and 25% down on conventional loans.",
    "error": null,
@@ -687,16 +687,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "12/04/2026",
      "note": "Assumes a 740+ FICO and 25% down on conventional loans.",
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "12/04/2026",
      "note": "Assumes a 740+ FICO and 25% down on conventional loans.",
      "error": null
@@ -710,8 +710,8 @@
    "url": "https://better.com/mortgage-rates",
    "note": null,
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": null,
    "parser_note": null,
    "error": null,
@@ -880,16 +880,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": null,
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": null,
      "error": null
@@ -903,8 +903,8 @@
    "url": "https://www.sofi.com/home-loans/mortgage-rates/",
    "note": null,
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": null,
    "parser_note": null,
    "error": null,
@@ -953,8 +953,8 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": null,
      "error": null
@@ -968,8 +968,8 @@
    "url": "https://www.citizensbank.com/mortgages/mortgage-rates.aspx",
    "note": "Published rates include a 0.125% autopay and paperless discount.",
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": "12/04/2026 9:51 AM CT",
    "parser_note": null,
    "error": null,
@@ -1018,16 +1018,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "12/04/2026 9:51 AM CT",
      "note": null,
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "12/04/2026 9:51 AM CT",
      "note": null,
      "error": null
@@ -1041,8 +1041,8 @@
    "url": "https://www.navyfederal.org/loans-cards/mortgage/mortgage-rates.html",
    "note": "Membership required.",
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": "Dec 04, 2026 ET",
    "parser_note": "Rates are 'as low as'.",
    "error": null,
@@ -1171,16 +1171,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "Dec 04, 2026 ET",
      "note": "Rates are 'as low as'.",
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "Dec 04, 2026 ET",
      "note": "Rates are 'as low as'. Navy Federal publishes one set of rates for purchase and refinance.",
      "error": null
@@ -1194,8 +1194,8 @@
    "url": "https://mobile.usaa.com/banking/home-mortgages/rates/",
    "note": "Membership required. USAA does not state the loan term next to these rates.",
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": null,
    "parser_note": null,
    "error": null,
@@ -1284,16 +1284,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": null,
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": null,
      "error": null
@@ -1307,8 +1307,8 @@
    "url": "https://www.penfed.org/mortgage/mortgage-rates",
    "note": "Membership required. PenFed does not state the loan term next to these rates.",
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": null,
    "parser_note": "Rates update weekdays around 10:15am ET.",
    "error": null,
@@ -1367,16 +1367,16 @@
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": "Rates update weekdays around 10:15am ET.",
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": null,
      "note": "Rates update weekdays around 10:15am ET.",
      "error": null
@@ -1390,8 +1390,8 @@
    "url": "https://www.veteransunited.com/va-loans/va-mortgage-rates/",
    "note": "VA loans only.",
    "status": "ok",
-   "checked_at": "2026-12-04T21:03:43.653Z",
-   "last_success_at": "2026-12-04T21:03:43.653Z",
+   "checked_at": "2026-12-04T21:17:20.090Z",
+   "last_success_at": "2026-12-04T21:17:20.090Z",
    "rates_as_of": "December 4th, 2026",
    "parser_note": "VA loans, 720 credit score.",
    "error": null,
@@ -1402,8 +1402,8 @@
      "loan_type": "va",
      "term_years": 30,
      "rate": 6.5,
-     "apr": 6.96,
-     "points": 1.688,
+     "apr": 6.949,
+     "points": 1.563,
      "purpose": "purchase"
     },
     {
@@ -1412,8 +1412,8 @@
      "loan_type": "va",
      "term_years": 15,
      "rate": 5.875,
-     "apr": 6.599,
-     "points": 1.563,
+     "apr": 6.58,
+     "points": 1.438,
      "purpose": "purchase"
     },
     {
@@ -1422,8 +1422,8 @@
      "loan_type": "va",
      "term_years": 20,
      "rate": 6.5,
-     "apr": 7.105,
-     "points": 1.688,
+     "apr": 7.09,
+     "points": 1.563,
      "purpose": "purchase"
     },
     {
@@ -1431,9 +1431,9 @@
      "label": "30-Year Fixed VA Jumbo",
      "loan_type": "vajumbo",
      "term_years": 30,
-     "rate": 6.875,
-     "apr": 7.243,
-     "points": 0.625,
+     "rate": 6.625,
+     "apr": 7.023,
+     "points": 1,
      "purpose": "purchase"
     },
     {
@@ -1441,9 +1441,9 @@
      "label": "30-Year VA Cash-Out",
      "loan_type": "va",
      "term_years": 30,
-     "rate": 7.125,
-     "apr": 7.45,
-     "points": 0.125,
+     "rate": 6.99,
+     "apr": 7.324,
+     "points": 0.25,
      "purpose": "refinance"
     },
     {
@@ -1452,8 +1452,8 @@
      "loan_type": "vajumbo",
      "term_years": 30,
      "rate": 6.99,
-     "apr": 7.337,
-     "points": 0.375,
+     "apr": 7.312,
+     "points": 0.125,
      "purpose": "refinance"
     },
     {
@@ -1461,9 +1461,9 @@
      "label": "30-Year Streamline (IRRRL)",
      "loan_type": "va",
      "term_years": 30,
-     "rate": 6.875,
-     "apr": 7.168,
-     "points": 1.5,
+     "rate": 6.625,
+     "apr": 6.961,
+     "points": 2,
      "purpose": "refinance"
     },
     {
@@ -1472,24 +1472,24 @@
      "loan_type": "vajumbo",
      "term_years": 30,
      "rate": 6.99,
-     "apr": 7.285,
-     "points": 1.5,
+     "apr": 7.261,
+     "points": 1.25,
      "purpose": "refinance"
     }
    ],
    "views": {
     "purchase": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "December 4th, 2026",
      "note": "VA loans, 720 credit score.",
      "error": null
     },
     "refinance": {
      "status": "ok",
-     "checked_at": "2026-12-04T21:03:43.653Z",
-     "last_success_at": "2026-12-04T21:03:43.653Z",
+     "checked_at": "2026-12-04T21:17:20.090Z",
+     "last_success_at": "2026-12-04T21:17:20.090Z",
      "rates_as_of": "December 4th, 2026",
      "note": "VA loans, 720 credit score.",
      "error": null
