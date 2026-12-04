@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -101,7 +101,22 @@ jobs:
         with:
           path: docs
 
+      # GitHub's artifact list can lag a second or two behind the upload, so wait briefly and retry once.
+      - name: Wait for the upload to register
+        if: steps.age.outputs.skip != 'true'
+        run: sleep 10
+
       - name: Publish the site
         id: deploy
         if: steps.age.outputs.skip != 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying the publish
+        if: steps.age.outputs.skip != 'true' && steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publish the site (retry)
+        id: deploy_retry
+        if: steps.age.outputs.skip != 'true' && steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
