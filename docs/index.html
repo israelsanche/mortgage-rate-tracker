@@ -189,7 +189,7 @@ function renderTable(){
     const rank = r.fresh ? ++n : "";
     const d = bmv!=null ? r.p.rate - bmv : null;
     const dtxt = d==null?"": `<td class="hide-s num delta ${d>0?"up":"down"}">${d>0?"+":""}${d.toFixed(2)}</td>`;
-    const label = (t.id==="jumbo"||t.id==="arm") ? `<small>${esc(r.p.label)}</small>` : `<small>${esc(r.l.category)}</small>`;
+    const label = (t.id==="jumbo"||t.id==="arm") ? `<small>${esc(r.p.label)}</small>` : `<small>${esc(r.l.category)}${r.l.note ? " · " + esc(r.l.note) : ""}</small>`;
     return `<tr class="${r.fresh&&n===1?"best":""} ${r.fresh?"":"dim"}">
       <td class="rank num">${rank}</td>
       <td class="lender"><a href="${esc(r.l.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(r.l.name)}</a>${label}</td>
