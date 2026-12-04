@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lender Mortgage Rate Summary</title>
+<meta name="description" content="Published mortgage rates from large US lenders, refreshed several times a day.">
+<style>
+  :root{
+    --bg:#f5f2ec; --card:#fffdf9; --ink:#17201f; --muted:#5f6b69; --line:#e2dccf;
+    --accent:#0f5c4d; --accent-soft:#dff0ea; --best:#0f5c4d; --warn:#9a5b00; --warn-soft:#fff1d6;
+    --bad:#a3302a; --bad-soft:#fbe4e1; --shadow:0 1px 2px rgba(23,32,31,.06),0 6px 20px rgba(23,32,31,.05);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#101615; --card:#18211f; --ink:#ecf1ef; --muted:#9db0ac; --line:#2a3836;
+      --accent:#5ed1ae; --accent-soft:#16352d; --best:#5ed1ae; --warn:#f2b54d; --warn-soft:#3a2d12;
+      --bad:#ff8c84; --bad-soft:#3b1d1b; --shadow:none; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+  header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+  h1{font:700 28px/1.15 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin-top:4px}
+  .updated{font-size:13px;color:var(--muted);text-align:right}
+  .updated b{color:var(--ink)}
+  .num{font-variant-numeric:tabular-nums}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .card .k{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .card .v{font:700 32px/1.1 Georgia,serif;margin-top:6px}
+  .card .d{font-size:13px;color:var(--muted);margin-top:4px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:26px 0 10px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+  .tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){.tab[aria-pressed=true]{color:#06231b}}
+  .sort{font-size:13px;color:var(--muted)} .sort select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left} th:nth-child(2),td:nth-child(2){text-align:left}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:color-mix(in srgb,var(--card) 70%,var(--bg))}
+  tr:last-child td{border-bottom:0}
+  tr.best td{background:var(--accent-soft)}
+  tr.dim td{opacity:.55}
+  .rank{color:var(--muted);width:34px}
+  .lender{font-weight:600} .lender small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .rate{font:700 18px Georgia,serif}
+  .chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+  .delta.up{color:var(--bad)} .delta.down{color:var(--best)}
+  .scroll{overflow-x:auto;border-radius:14px}
+  h2{font:700 20px Georgia,serif;margin:34px 0 4px}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+  details.lc{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+  details.lc summary{cursor:pointer;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;list-style:none}
+  details.lc summary::-webkit-details-marker{display:none}
+  details.lc .in{padding:0 16px 14px}
+  .mini{width:100%;border:0;box-shadow:none;border-radius:0;background:transparent}
+  .mini th,.mini td{padding:6px 8px;font-size:14px}
+  .note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .nolist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .nl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .nl b{display:block} .nl span{font-size:13px;color:var(--muted)} .nl a{font-size:13px;color:var(--accent)}
+  .trend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  footer{margin-top:36px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+  a{color:var(--accent)}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+  @media (max-width:640px){ .hide-s{display:none} th,td{padding:10px 6px} h1{font-size:23px} .updated{text-align:left}
+    .rank{width:22px} .rate{font-size:16px} td.lender{white-space:normal;min-width:120px} .wrap{padding:20px 12px 50px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lender mortgage rate summary</h1>
+      <div class="sub">Advertised rates from large US lenders, collected from each lender's own public rate page.</div>
+    </div>
+    <div class="updated" id="updated">Loading…</div>
+  </header>
+
+  <section class="cards" id="cards" aria-label="Highlights"></section>
+
+  <div class="bar">
+    <div class="tabs" id="tabs" role="group" aria-label="Loan type"></div>
+    <label class="sort">Rank by
+      <select id="sortBy"><option value="apr">APR (lowest first)</option><option value="rate">Interest rate (lowest first)</option></select>
+    </label>
+  </div>
+  <div class="scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  <p class="note" id="tblNote"></p>
+
+  <h2>Rate trend</h2>
+  <p class="hint">Lowest advertised 30-year fixed rate among lenders reporting that day, against the Freddie Mac weekly national average.</p>
+  <div class="trend" id="trend"></div>
+
+  <h2>Every lender, every product</h2>
+  <p class="hint">Exactly what each lender publishes, with the lender's own product names.</p>
+  <div id="lenders"></div>
+
+  <h2>Lenders with no public rate</h2>
+  <p class="hint">These large lenders were checked but do not show a readable advertised rate on a public page (they quote only after you enter your details). Links go to their rate pages.</p>
+  <div class="nolist" id="nolist"></div>
+
+  <footer>
+    Rates are advertised sample rates for a specific borrower scenario (credit score, down payment, points, location) and differ between lenders, so compare APR and points, not just the rate. They are not offers or quotes. Data is collected automatically and can lag a lender's own site by a few hours; always confirm on the lender's page.
+    <span id="srcLink"></span>
+  </footer>
+</div>
+
+<script>
+const TABS = [
+  {id:"fixed30", label:"30-yr fixed", keys:["fixed30"]},
+  {id:"fixed15", label:"15-yr fixed", keys:["fixed15"]},
+  {id:"fixed20", label:"20-yr fixed", keys:["fixed20"]},
+  {id:"fha30", label:"FHA 30-yr", keys:["fha30"]},
+  {id:"va30", label:"VA 30-yr", keys:["va30"]},
+  {id:"jumbo", label:"Jumbo", keys:["jumbo30","jumbo15","vajumbo30"]},
+  {id:"arm", label:"Adjustable (ARM)", match:k=>k.startsWith("arm_")},
+];
+const STALE_HOURS = 36;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => v == null ? "–" : v.toFixed(3).replace(/0$/,"") + "%";
+const pct3 = v => v == null ? "–" : v.toFixed(3) + "%";
+const ageH = iso => iso ? (Date.now() - new Date(iso).getTime()) / 36e5 : Infinity;
+function ago(iso){
+  const h = ageH(iso); if (!isFinite(h)) return "never";
+  if (h < 1) return Math.max(1, Math.round(h*60)) + " min ago";
+  if (h < 48) return Math.round(h) + " h ago";
+  return Math.round(h/24) + " days ago";
+}
+let DATA=null, HIST=null, tab="fixed30";
+
+function productsFor(l, t){
+  const match = t.match ? p => t.match(p.key) : p => t.keys.includes(p.key);
+  return (l.products||[]).filter(match);
+}
+function best(ps, by){ return ps.slice().sort((a,b)=> (a[by]??99)-(b[by]??99) || a.rate-b.rate)[0]; }
+function fresh(l){ return l.status!=="no_public_rate" && ageH(l.last_success_at) <= STALE_HOURS; }
+
+function rows(t, by){
+  const out=[];
+  for (const l of DATA.lenders){
+    const ps = productsFor(l,t); if(!ps.length) continue;
+    out.push({l, p:best(ps,by), fresh:fresh(l)});
+  }
+  out.sort((a,b)=> (b.fresh-a.fresh) || ((a.p[by]??99)-(b.p[by]??99)) || a.p.rate-b.p.rate);
+  return out;
+}
+
+function renderCards(){
+  const reporting = DATA.lenders.filter(l=>l.status!=="no_public_rate");
+  const live = reporting.filter(fresh);
+  const r30 = rows(TABS[0],"apr").filter(r=>r.fresh), r15 = rows(TABS[1],"apr").filter(r=>r.fresh);
+  const avg = r30.length ? r30.reduce((s,r)=>s+r.p.rate,0)/r30.length : null;
+  const b = DATA.benchmark;
+  const card = (k,v,d)=>`<div class="card"><div class="k">${k}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`;
+  $("#cards").innerHTML =
+    card("Lowest 30-yr APR", r30[0]?pct3(r30[0].p.apr):"–", r30[0]?`${esc(r30[0].l.name)} · rate ${pct(r30[0].p.rate)}`:"No fresh data") +
+    card("Lowest 15-yr APR", r15[0]?pct3(r15[0].p.apr):"–", r15[0]?`${esc(r15[0].l.name)} · rate ${pct(r15[0].p.rate)}`:"No fresh data") +
+    card("Average 30-yr rate", avg==null?"–":pct3(avg), `across ${r30.length} lender${r30.length===1?"":"s"}`) +
+    card("Freddie Mac 30-yr avg", b?pct(b.fixed30):"–", b?`week of ${esc(b.week_of)} · 15-yr ${pct(b.fixed15)}`:"unavailable") +
+    card("Lenders reporting", `${live.length}<span style="font-size:18px;color:var(--muted)"> / ${DATA.lenders.length}</span>`, `${DATA.lenders.length-reporting.length} publish no public rate`);
+}
+
+function renderTabs(){
+  $("#tabs").innerHTML = TABS.map(t=>`<button class="tab" data-t="${t.id}" aria-pressed="${t.id===tab}">${t.label}</button>`).join("");
+  $("#tabs").onclick = e => { const b=e.target.closest("button"); if(!b) return; tab=b.dataset.t; renderTabs(); renderTable(); };
+}
+
+function statusChip(l){
+  if (l.status==="ok" && fresh(l)) return `<span class="chip">Live</span>`;
+  if (l.status==="stale" || !fresh(l)) return `<span class="chip warn" title="${esc(l.error||"")}">Stale · ${ago(l.last_success_at)}</span>`;
+  return `<span class="chip bad">Error</span>`;
+}
+
+function renderTable(){
+  const by = $("#sortBy").value, t = TABS.find(x=>x.id===tab), rs = rows(t,by), bm = DATA.benchmark;
+  const bmv = bm ? (tab==="fixed30"?bm.fixed30: tab==="fixed15"?bm.fixed15:null) : null;
+  $("#tbl").querySelector("thead").innerHTML = `<tr><th class="rank">#</th><th>Lender</th><th>Rate</th><th>APR</th><th class="hide-s">Points</th>${bmv!=null?'<th class="hide-s">vs Freddie</th>':""}<th class="hide-s">Source status</th></tr>`;
+  const tb = $("#tbl").querySelector("tbody");
+  if(!rs.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No lender currently publishes this product.</td></tr>`; $("#tblNote").textContent=""; return; }
+  let n=0;
+  tb.innerHTML = rs.map((r,i)=>{
+    const rank = r.fresh ? ++n : "";
+    const d = bmv!=null ? r.p.rate - bmv : null;
+    const dtxt = d==null?"": `<td class="hide-s num delta ${d>0?"up":"down"}">${d>0?"+":""}${d.toFixed(2)}</td>`;
+    const label = (t.id==="jumbo"||t.id==="arm") ? `<small>${esc(r.p.label)}</small>` : `<small>${esc(r.l.category)}</small>`;
+    return `<tr class="${r.fresh&&n===1?"best":""} ${r.fresh?"":"dim"}">
+      <td class="rank num">${rank}</td>
+      <td class="lender"><a href="${esc(r.l.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(r.l.name)}</a>${label}</td>
+      <td class="num rate">${pct3(r.p.rate)}</td><td class="num">${pct3(r.p.apr)}</td>
+      <td class="num hide-s">${r.p.points==null?"–":r.p.points}</td>${dtxt}
+      <td class="hide-s">${statusChip(r.l)}</td></tr>`;
+  }).join("");
+  $("#tblNote").textContent = "Stale rows (no successful refresh in " + STALE_HOURS + "+ hours) are dimmed and left out of rankings and highlights. 'vs Freddie' is the lender's rate minus the Freddie Mac weekly average, in percentage points.";
+}
+
+function renderLenders(){
+  const list = DATA.lenders.filter(l=>l.status!=="no_public_rate").slice().sort((a,b)=>a.name.localeCompare(b.name));
+  $("#lenders").innerHTML = list.map(l=>{
+    const ps = (l.products||[]).slice().sort((a,b)=>a.rate-b.rate);
+    const notes = [l.note, l.parser_note, l.rates_as_of ? "Rates as of " + l.rates_as_of : null].filter(Boolean).map(esc).join(" · ");
+    return `<details class="lc"><summary><span><b>${esc(l.name)}</b> <span class="sort">${esc(l.category)}</span></span><span>${statusChip(l)}</span></summary>
+      <div class="in">${ps.length?`<table class="mini"><thead><tr><th>Product</th><th>Rate</th><th>APR</th><th>Points</th></tr></thead><tbody>${
+        ps.map(p=>`<tr><td>${esc(p.label)}</td><td class="num">${pct3(p.rate)}</td><td class="num">${pct3(p.apr)}</td><td class="num">${p.points==null?"–":p.points}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No rates stored yet.</div>'}
+      <p class="note">${notes}${l.error?`<br><b>Last refresh problem:</b> ${esc(l.error)}`:""}<br>Last successful refresh: ${ago(l.last_success_at)} · <a href="${esc(l.url)}" target="_blank" rel="noopener">Open lender's rate page</a></p></div></details>`;
+  }).join("");
+}
+
+function renderNoList(){
+  $("#nolist").innerHTML = DATA.lenders.filter(l=>l.status==="no_public_rate").map(l=>
+    `<div class="nl"><b>${esc(l.name)}</b><span>${esc(l.reason||"No public rate found.")}</span><br><a href="${esc(l.url)}" target="_blank" rel="noopener">Open page ↗</a></div>`).join("");
+}
+
+function renderTrend(){
+  const days = HIST ? Object.keys(HIST.days).sort().slice(-30) : [];
+  const pts = days.map(d=>{
+    const e = HIST.days[d]; const v = Object.entries(e).filter(([k,x])=>k!=="_pmms"&&x.fixed30).map(([,x])=>x.fixed30[0]);
+    return {d, low: v.length?Math.min(...v):null, avg: v.length? v.reduce((a,b)=>a+b,0)/v.length:null, f: e._pmms?e._pmms.fixed30:null};
+  }).filter(p=>p.low!=null);
+  if (pts.length<2){ $("#trend").innerHTML = `<div class="empty">The trend chart appears once at least two days of data have been collected. ${pts.length?"First data point: "+esc(pts[0].d)+" · lowest 30-yr rate "+pct3(pts[0].low)+".":""}</div>`; return; }
+  const W=900,H=220,P={l:44,r:12,t:12,b:26};
+  const all = pts.flatMap(p=>[p.low,p.avg,p.f]).filter(v=>v!=null);
+  const lo=Math.floor((Math.min(...all)-0.1)*10)/10, hi=Math.ceil((Math.max(...all)+0.1)*10)/10;
+  const x=i=>P.l+(W-P.l-P.r)*i/(pts.length-1), y=v=>P.t+(H-P.t-P.b)*(1-(v-lo)/(hi-lo));
+  const line=(k,c,dash)=>{const seg=pts.map((p,i)=>p[k]!=null?`${i?"L":"M"}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`:"").join(" ");return `<path d="${seg}" fill="none" stroke="${c}" stroke-width="2.2" ${dash?'stroke-dasharray="5 4"':""}/>`};
+  let grid=""; for(let v=lo; v<=hi+1e-9; v+=(hi-lo)/4) grid+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v.toFixed(2)}%</text>`;
+  const xl=[0,Math.floor((pts.length-1)/2),pts.length-1].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?"start":i===pts.length-1?"end":"middle"}" font-size="11" fill="var(--muted)">${pts[i].d}</text>`).join("");
+  $("#trend").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="30-year fixed rate trend">${grid}${xl}${line("avg","#c58a1b")}${line("low","var(--accent)")}${line("f","var(--muted)",true)}</svg>
+    <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Lowest lender rate</span><span><i class="sw" style="background:#c58a1b"></i>Average of lenders</span><span><i class="sw" style="background:var(--muted)"></i>Freddie Mac weekly average</span></div>`;
+}
+
+async function load(){
+  try{
+    const [r,h] = await Promise.all([
+      fetch("data/rates.json?t="+Date.now()).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}),
+      fetch("data/history.json?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]);
+    DATA=r; HIST=h;
+  }catch(e){ $("#updated").innerHTML = `<span class="chip bad">Could not load rate data</span>`; return; }
+  const gen = DATA.generated_at;
+  $("#updated").innerHTML = `Last refreshed <b>${new Date(gen).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}</b> (${ago(gen)})`;
+  if (ageH(gen) > STALE_HOURS) $("#updated").innerHTML += `<br><span class="chip warn">Data is more than ${STALE_HOURS} hours old - refresh job may have stopped</span>`;
+  renderCards(); renderTabs(); renderTable(); renderTrend(); renderLenders(); renderNoList();
+}
+$("#sortBy").onchange = renderTable;
+load();
+setInterval(load, 15*60*1000);
+</script>
+</body>
+</html>

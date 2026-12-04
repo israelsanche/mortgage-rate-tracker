@@ -1,0 +1,795 @@
+{
+ "generated_at": "2026-12-04T09:27:53.122Z",
+ "schedule_note": "Refreshed automatically by GitHub Actions (see .github/workflows/refresh.yml).",
+ "benchmark": {
+  "name": "Freddie Mac weekly average",
+  "url": "https://www.freddiemac.com/pmms",
+  "week_of": "2026-12-03",
+  "fixed30": 7.21,
+  "fixed15": 6.5
+ },
+ "lenders": [
+  {
+   "id": "rocket",
+   "name": "Rocket Mortgage",
+   "category": "National lender",
+   "url": "https://www.rocketmortgage.com/mortgage-rates",
+   "note": null,
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": null,
+   "parser_note": null,
+   "error": null,
+   "products": [
+    {
+     "key": "fixed30",
+     "label": "30-year fixed",
+     "loan_type": "fixed",
+     "term_years": 30,
+     "rate": 7.375,
+     "apr": 7.692,
+     "points": 2
+    },
+    {
+     "key": "fha30",
+     "label": "30-year FHA",
+     "loan_type": "fha",
+     "term_years": 30,
+     "rate": 6.875,
+     "apr": 7.741,
+     "points": 1.75
+    },
+    {
+     "key": "va30",
+     "label": "30-year VA",
+     "loan_type": "va",
+     "term_years": 30,
+     "rate": 6.875,
+     "apr": 7.295,
+     "points": 1.875
+    },
+    {
+     "key": "jumbo30",
+     "label": "30-year jumbo fixed",
+     "loan_type": "jumbo",
+     "term_years": 30,
+     "rate": 6.99,
+     "apr": 7.156,
+     "points": 1.125
+    },
+    {
+     "key": "fixed15",
+     "label": "15-year fixed",
+     "loan_type": "fixed",
+     "term_years": 15,
+     "rate": 6.5,
+     "apr": 6.988,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "id": "chase",
+   "name": "Chase",
+   "category": "Bank",
+   "url": "https://www.chase.com/personal/mortgage/mortgage-rates",
+   "note": null,
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": "10:01 AM ET, December 3rd, 2026",
+   "parser_note": null,
+   "error": null,
+   "products": [
+    {
+     "key": "fixed30",
+     "label": "30-year fixed",
+     "loan_type": "fixed",
+     "term_years": 30,
+     "rate": 6.99,
+     "apr": 7.171,
+     "points": 1.805
+    },
+    {
+     "key": "fixed15",
+     "label": "15-year fixed",
+     "loan_type": "fixed",
+     "term_years": 15,
+     "rate": 5.99,
+     "apr": 6.285,
+     "points": 1.862
+    },
+    {
+     "key": "fha30",
+     "label": "30-year FHA fixed",
+     "loan_type": "fha",
+     "term_years": 30,
+     "rate": 6.375,
+     "apr": 7.27,
+     "points": 2.23
+    },
+    {
+     "key": "jumbo30",
+     "label": "30-year Jumbo fixed",
+     "loan_type": "jumbo",
+     "term_years": 30,
+     "rate": 6.625,
+     "apr": 6.833,
+     "points": 2.115
+    },
+    {
+     "key": "arm_7_6_jumbo",
+     "label": "7/6 month Jumbo ARM",
+     "loan_type": "arm",
+     "term_years": null,
+     "rate": 6.125,
+     "apr": 6.585,
+     "points": 1.957
+    }
+   ]
+  },
+  {
+   "id": "wellsfargo",
+   "name": "Wells Fargo",
+   "category": "Bank",
+   "url": "https://www.wellsfargo.com/mortgage/rates/",
+   "note": null,
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": "12/03/2026 10:15 AM Eastern Standard Time",
+   "parser_note": null,
+   "error": null,
+   "products": [
+    {
+     "key": "fixed15",
+     "label": "15-Year Fixed Rate",
+     "loan_type": "fixed",
+     "term_years": 15,
+     "rate": 6.5,
+     "apr": 6.776,
+     "points": null
+    },
+    {
+     "key": "va30",
+     "label": "30-Year Fixed-Rate VA",
+     "loan_type": "va",
+     "term_years": 30,
+     "rate": 6.625,
+     "apr": 6.871,
+     "points": null
+    },
+    {
+     "key": "arm_7_6",
+     "label": "7/6 month ARM",
+     "loan_type": "arm",
+     "term_years": null,
+     "rate": 7,
+     "apr": 6.971,
+     "points": null
+    },
+    {
+     "key": "fixed30",
+     "label": "30-Year Fixed Rate",
+     "loan_type": "fixed",
+     "term_years": 30,
+     "rate": 7.25,
+     "apr": 7.426,
+     "points": null
+    }
+   ]
+  },
+  {
+   "id": "usbank",
+   "name": "U.S. Bank",
+   "category": "Bank",
+   "url": "https://www.usbank.com/home-loans/mortgage/mortgage-rates.html",
+   "note": null,
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": "12/03/2026",
+   "parser_note": "Assumes a 740+ FICO and 25% down on conventional loans.",
+   "error": null,
+   "products": [
+    {
+     "key": "fixed30",
+     "label": "30-year fixed",
+     "loan_type": "fixed",
+     "term_years": 30,
+     "rate": 7.25,
+     "apr": 7.436,
+     "points": 0.958
+    },
+    {
+     "key": "fixed20",
+     "label": "20-year fixed",
+     "loan_type": "fixed",
+     "term_years": 20,
+     "rate": 6.99,
+     "apr": 7.186,
+     "points": 0.636
+    },
+    {
+     "key": "fixed15",
+     "label": "15-year fixed",
+     "loan_type": "fixed",
+     "term_years": 15,
+     "rate": 6.625,
+     "apr": 6.917,
+     "points": 0.95
+    },
+    {
+     "key": "fixed10",
+     "label": "10-year fixed",
+     "loan_type": "fixed",
+     "term_years": 10,
+     "rate": 6.75,
+     "apr": 7.129,
+     "points": 0.807
+    },
+    {
+     "key": "arm_10_6",
+     "label": "10/6/6 ARM",
+     "loan_type": "arm",
+     "term_years": null,
+     "rate": 7.25,
+     "apr": 7.239,
+     "points": 1.012
+    },
+    {
+     "key": "arm_7_6",
+     "label": "7/6/6 ARM",
+     "loan_type": "arm",
+     "term_years": null,
+     "rate": 7.25,
+     "apr": 7.143,
+     "points": 0.988
+    },
+    {
+     "key": "arm_10_1_jumbo",
+     "label": "10/1/1 ARM",
+     "loan_type": "arm",
+     "term_years": null,
+     "rate": 7.125,
+     "apr": 7.369,
+     "points": 0.755
+    },
+    {
+     "key": "arm_7_1_jumbo",
+     "label": "7/1/1 ARM",
+     "loan_type": "arm",
+     "term_years": null,
+     "rate": 6.875,
+     "apr": 7.264,
+     "points": 0.67
+    },
+    {
+     "key": "arm_5_1_jumbo",
+     "label": "5/1/1 ARM",
+     "loan_type": "arm",
+     "term_years": null,
+     "rate": 6.625,
+     "apr": 7.251,
+     "points": 0.965
+    },
+    {
+     "key": "fha30",
+     "label": "30-year fha",
+     "loan_type": "fha",
+     "term_years": 30,
+     "rate": 7.25,
+     "apr": 8.148,
+     "points": 0.729
+    },
+    {
+     "key": "va30",
+     "label": "30-year va",
+     "loan_type": "va",
+     "term_years": 30,
+     "rate": 7.125,
+     "apr": 7.498,
+     "points": 0.66
+    },
+    {
+     "key": "jumbo30",
+     "label": "30-year jumbo",
+     "loan_type": "jumbo",
+     "term_years": 30,
+     "rate": 7.5,
+     "apr": 7.672,
+     "points": 0.795
+    },
+    {
+     "key": "jumbo20",
+     "label": "20-year jumbo",
+     "loan_type": "jumbo",
+     "term_years": 20,
+     "rate": 7.375,
+     "apr": 7.619,
+     "points": 0.975
+    },
+    {
+     "key": "jumbo15",
+     "label": "15-year jumbo",
+     "loan_type": "jumbo",
+     "term_years": 15,
+     "rate": 7.25,
+     "apr": 7.508,
+     "points": 0.71
+    }
+   ]
+  },
+  {
+   "id": "better",
+   "name": "Better Mortgage",
+   "category": "National lender",
+   "url": "https://better.com/mortgage-rates",
+   "note": null,
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": null,
+   "parser_note": "Example for ZIP 97058.",
+   "error": null,
+   "products": [
+    {
+     "key": "fixed30",
+     "label": "30-year fixed",
+     "loan_type": "fixed",
+     "term_years": 30,
+     "rate": 6.875,
+     "apr": 7.129,
+     "points": 2.08
+    }
+   ]
+  },
+  {
+   "id": "sofi",
+   "name": "SoFi",
+   "category": "National lender",
+   "url": "https://www.sofi.com/home-loans/mortgage-rates/",
+   "note": null,
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": null,
+   "parser_note": null,
+   "error": null,
+   "products": [
+    {
+     "key": "fixed10",
+     "label": "10-year fixed",
+     "loan_type": "fixed",
+     "term_years": 10,
+     "rate": 6.125,
+     "apr": 6.65,
+     "points": null
+    },
+    {
+     "key": "fixed15",
+     "label": "15-year fixed",
+     "loan_type": "fixed",
+     "term_years": 15,
+     "rate": 6.125,
+     "apr": 6.514,
+     "points": null
+    },
+    {
+     "key": "fixed20",
+     "label": "20-year fixed",
+     "loan_type": "fixed",
+     "term_years": 20,
+     "rate": 6.5,
+     "apr": 6.804,
+     "points": null
+    },
+    {
+     "key": "fixed30",
+     "label": "30-year fixed",
+     "loan_type": "fixed",
+     "term_years": 30,
+     "rate": 6.875,
+     "apr": 7.087,
+     "points": null
+    }
+   ]
+  },
+  {
+   "id": "citizens",
+   "name": "Citizens",
+   "category": "Bank",
+   "url": "https://www.citizensbank.com/mortgages/mortgage-rates.aspx",
+   "note": "Published rates include a 0.125% autopay and paperless discount.",
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": "12/03/2026 9:11 AM CT",
+   "parser_note": null,
+   "error": null,
+   "products": [
+    {
+     "key": "fixed30",
+     "label": "30-Year Fixed",
+     "loan_type": "fixed",
+     "term_years": 30,
+     "rate": 7.5,
+     "apr": 7.594,
+     "points": 0.375
+    },
+    {
+     "key": "fixed15",
+     "label": "15-Year Fixed",
+     "loan_type": "fixed",
+     "term_years": 15,
+     "rate": 6.75,
+     "apr": 6.896,
+     "points": 0.375
+    }
+   ]
+  },
+  {
+   "id": "navyfederal",
+   "name": "Navy Federal Credit Union",
+   "category": "Credit union",
+   "url": "https://www.navyfederal.org/loans-cards/mortgage/mortgage-rates.html",
+   "note": "Membership required. Rates shown are 'as low as'.",
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": "Dec 04, 2026 ET",
+   "parser_note": "Rates are 'as low as'.",
+   "error": null,
+   "products": [
+    {
+     "key": "va15",
+     "label": "15 Year VA",
+     "loan_type": "va",
+     "term_years": 15,
+     "rate": 6,
+     "apr": 6.665,
+     "points": 0.25
+    },
+    {
+     "key": "va30",
+     "label": "30 Year VA",
+     "loan_type": "va",
+     "term_years": 30,
+     "rate": 6.5,
+     "apr": 6.944,
+     "points": 0.5
+    },
+    {
+     "key": "fixed15",
+     "label": "15 Year fixed",
+     "loan_type": "fixed",
+     "term_years": 15,
+     "rate": 6.125,
+     "apr": 6.323,
+     "points": 0.25
+    },
+    {
+     "key": "jumbo15",
+     "label": "15 Year Jumbo fixed",
+     "loan_type": "jumbo",
+     "term_years": 15,
+     "rate": 6.625,
+     "apr": 6.826,
+     "points": 0.25
+    },
+    {
+     "key": "fixed30",
+     "label": "30 Year fixed",
+     "loan_type": "fixed",
+     "term_years": 30,
+     "rate": 6.75,
+     "apr": 6.924,
+     "points": 0.75
+    },
+    {
+     "key": "jumbo30",
+     "label": "30 Year Jumbo fixed",
+     "loan_type": "jumbo",
+     "term_years": 30,
+     "rate": 7,
+     "apr": 7.176,
+     "points": 0.75
+    }
+   ]
+  },
+  {
+   "id": "usaa",
+   "name": "USAA",
+   "category": "Bank",
+   "url": "https://mobile.usaa.com/banking/home-mortgages/rates/",
+   "note": "Membership required. USAA does not state the loan term next to these rates.",
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": null,
+   "parser_note": null,
+   "error": null,
+   "products": [
+    {
+     "key": "va_na",
+     "label": "VA purchase loan",
+     "loan_type": "va",
+     "term_years": null,
+     "rate": 6.625,
+     "apr": 7.064,
+     "points": 1.242
+    },
+    {
+     "key": "vajumbo_na",
+     "label": "VA jumbo purchase loan",
+     "loan_type": "vajumbo",
+     "term_years": null,
+     "rate": 6.75,
+     "apr": 7.102,
+     "points": 0.836
+    },
+    {
+     "key": "fixed_na",
+     "label": "Conventional purchase loan",
+     "loan_type": "fixed",
+     "term_years": null,
+     "rate": 7.25,
+     "apr": 7.467,
+     "points": 1.047
+    },
+    {
+     "key": "lowdown_na",
+     "label": "Low down payment purchase loan",
+     "loan_type": "lowdown",
+     "term_years": null,
+     "rate": 7.125,
+     "apr": 7.75,
+     "points": null
+    }
+   ]
+  },
+  {
+   "id": "penfed",
+   "name": "PenFed Credit Union",
+   "category": "Credit union",
+   "url": "https://www.penfed.org/mortgage/mortgage-rates",
+   "note": "Membership required. PenFed does not state the loan term next to these rates.",
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": null,
+   "parser_note": "Rates update weekdays around 10:15am ET.",
+   "error": null,
+   "products": [
+    {
+     "key": "fixed_na",
+     "label": "Conventional loan",
+     "loan_type": "fixed",
+     "term_years": null,
+     "rate": 6.75,
+     "apr": 6.977,
+     "points": null
+    },
+    {
+     "key": "fha_na",
+     "label": "FHA loan",
+     "loan_type": "fha",
+     "term_years": null,
+     "rate": 6.375,
+     "apr": 7.274,
+     "points": null
+    },
+    {
+     "key": "va_na",
+     "label": "VA loan",
+     "loan_type": "va",
+     "term_years": null,
+     "rate": 6.375,
+     "apr": 6.675,
+     "points": null
+    },
+    {
+     "key": "arm_jumbo",
+     "label": "Jumbo ARM",
+     "loan_type": "arm",
+     "term_years": null,
+     "rate": 5.875,
+     "apr": 6.386,
+     "points": null
+    }
+   ]
+  },
+  {
+   "id": "veteransunited",
+   "name": "Veterans United Home Loans",
+   "category": "National lender",
+   "url": "https://www.veteransunited.com/va-loans/va-mortgage-rates/",
+   "note": "VA loans only.",
+   "status": "ok",
+   "checked_at": "2026-12-04T09:27:53.122Z",
+   "last_success_at": "2026-12-04T09:27:53.122Z",
+   "rates_as_of": "December 3rd, 2026",
+   "parser_note": "VA loans, 720 credit score.",
+   "error": null,
+   "products": [
+    {
+     "key": "va30",
+     "label": "30-Year Fixed VA",
+     "loan_type": "va",
+     "term_years": 30,
+     "rate": 6.625,
+     "apr": 7.065,
+     "points": 1.438
+    },
+    {
+     "key": "va15",
+     "label": "15-Year Fixed VA",
+     "loan_type": "va",
+     "term_years": 15,
+     "rate": 5.875,
+     "apr": 6.618,
+     "points": 1.688
+    },
+    {
+     "key": "va20",
+     "label": "20-Year Fixed VA",
+     "loan_type": "va",
+     "term_years": 20,
+     "rate": 6.625,
+     "apr": 7.202,
+     "points": 1.438
+    },
+    {
+     "key": "vajumbo30",
+     "label": "30-Year Fixed VA Jumbo",
+     "loan_type": "vajumbo",
+     "term_years": 30,
+     "rate": 6.875,
+     "apr": 7.256,
+     "points": 0.75
+    }
+   ]
+  },
+  {
+   "id": "bankofamerica",
+   "name": "Bank of America",
+   "category": "Bank",
+   "url": "https://www.bankofamerica.com/mortgage/mortgage-rates/",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "Page shows placeholder values (X.XXX%) instead of rates. Rates are given only after a personalized quote.",
+   "products": []
+  },
+  {
+   "id": "loandepot",
+   "name": "loanDepot",
+   "category": "National lender",
+   "url": "https://www.loandepot.com/mortgage-rates",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No rate found on the public rates page when tested. Quotes are personalized.",
+   "products": []
+  },
+  {
+   "id": "pennymac",
+   "name": "PennyMac",
+   "category": "National lender",
+   "url": "https://www.pennymac.com/mortgage-rates",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No rate found on the public rates page when tested.",
+   "products": []
+  },
+  {
+   "id": "freedom",
+   "name": "Freedom Mortgage",
+   "category": "National lender",
+   "url": "https://www.freedommortgage.com/mortgage-rates",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "Page says 'Ask us for your personal rate'.",
+   "products": []
+  },
+  {
+   "id": "citi",
+   "name": "Citi",
+   "category": "Bank",
+   "url": "https://www.citi.com/mortgage/mortgage-rates",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No rate found on the public rates page when tested.",
+   "products": []
+  },
+  {
+   "id": "guild",
+   "name": "Guild Mortgage",
+   "category": "National lender",
+   "url": "https://www.guildmortgage.com/mortgage-rates/",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No rate found on the public rates page when tested.",
+   "products": []
+  },
+  {
+   "id": "guaranteedrate",
+   "name": "Guaranteed Rate",
+   "category": "National lender",
+   "url": "https://www.rate.com/mortgage/mortgage-rates",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No rate found on the public rates page when tested.",
+   "products": []
+  },
+  {
+   "id": "newrez",
+   "name": "NewRez",
+   "category": "National lender",
+   "url": "https://www.newrez.com/mortgage-rates/",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No rate found on the public rates page when tested.",
+   "products": []
+  },
+  {
+   "id": "crosscountry",
+   "name": "CrossCountry Mortgage",
+   "category": "National lender",
+   "url": "https://www.crosscountrymortgage.com/mortgage-rates/",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No rate found on the public rates page when tested.",
+   "products": []
+  },
+  {
+   "id": "amerisave",
+   "name": "AmeriSave",
+   "category": "National lender",
+   "url": "https://www.amerisave.com/mortgage-rates/",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No rate found on the public rates page when tested.",
+   "products": []
+  },
+  {
+   "id": "truist",
+   "name": "Truist",
+   "category": "Bank",
+   "url": "https://www.truist.com/mortgage",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "Publishes relationship discounts only, not advertised rates.",
+   "products": []
+  },
+  {
+   "id": "pnc",
+   "name": "PNC",
+   "category": "Bank",
+   "url": "https://www.pnc.com/en/personal-banking/borrowing/home-lending/mortgage-loans/mortgage-rates.html",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "Online rate quotes were unavailable (maintenance notice) when checked.",
+   "products": []
+  },
+  {
+   "id": "fifththird",
+   "name": "Fifth Third Bank",
+   "category": "Bank",
+   "url": "https://www.53.com/content/fifth-third/en/personal-banking/borrowing-basics/mortgage.html",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "No advertised fixed mortgage rates found on this page when checked.",
+   "products": []
+  },
+  {
+   "id": "uwm",
+   "name": "UWM",
+   "category": "National lender",
+   "url": "https://www.uwm.com/",
+   "note": null,
+   "status": "no_public_rate",
+   "reason": "Wholesale lender (works through mortgage brokers); no consumer rate page.",
+   "products": []
+  }
+ ]
+}

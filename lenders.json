@@ -1,0 +1,31 @@
+{
+  "_readme": "One entry per lender. 'parser' must match a function in scraper/parsers.mjs. Entries with parser=null are listed on the dashboard as 'no public rate' with a link. To add a lender: add an entry here, add a parser, add a fixture + test (see INSTRUCTIONS.md).",
+  "lenders": [
+    { "id": "rocket", "name": "Rocket Mortgage", "category": "National lender", "url": "https://www.rocketmortgage.com/mortgage-rates", "parser": "rocket" },
+    { "id": "chase", "name": "Chase", "category": "Bank", "url": "https://www.chase.com/personal/mortgage/mortgage-rates", "parser": "chase" },
+    { "id": "wellsfargo", "name": "Wells Fargo", "category": "Bank", "url": "https://www.wellsfargo.com/mortgage/rates/", "parser": "wellsfargo" },
+    { "id": "usbank", "name": "U.S. Bank", "category": "Bank", "url": "https://www.usbank.com/home-loans/mortgage/mortgage-rates.html", "parser": "usbank" },
+    { "id": "better", "name": "Better Mortgage", "category": "National lender", "url": "https://better.com/mortgage-rates", "parser": "better" },
+    { "id": "sofi", "name": "SoFi", "category": "National lender", "url": "https://www.sofi.com/home-loans/mortgage-rates/", "parser": "sofi" },
+    { "id": "citizens", "name": "Citizens", "category": "Bank", "url": "https://www.citizensbank.com/mortgages/mortgage-rates.aspx", "parser": "citizens", "note": "Published rates include a 0.125% autopay and paperless discount." },
+    { "id": "navyfederal", "name": "Navy Federal Credit Union", "category": "Credit union", "url": "https://www.navyfederal.org/loans-cards/mortgage/mortgage-rates.html", "parser": "navyfederal", "note": "Membership required. Rates shown are 'as low as'." },
+    { "id": "usaa", "name": "USAA", "category": "Bank", "url": "https://mobile.usaa.com/banking/home-mortgages/rates/", "parser": "usaa", "note": "Membership required. USAA does not state the loan term next to these rates." },
+    { "id": "penfed", "name": "PenFed Credit Union", "category": "Credit union", "url": "https://www.penfed.org/mortgage/mortgage-rates", "parser": "penfed", "note": "Membership required. PenFed does not state the loan term next to these rates." },
+    { "id": "veteransunited", "name": "Veterans United Home Loans", "category": "National lender", "url": "https://www.veteransunited.com/va-loans/va-mortgage-rates/", "parser": "veteransunited", "note": "VA loans only." },
+
+    { "id": "bankofamerica", "name": "Bank of America", "category": "Bank", "url": "https://www.bankofamerica.com/mortgage/mortgage-rates/", "parser": null, "reason": "Page shows placeholder values (X.XXX%) instead of rates. Rates are given only after a personalized quote." },
+    { "id": "loandepot", "name": "loanDepot", "category": "National lender", "url": "https://www.loandepot.com/mortgage-rates", "parser": null, "reason": "No rate found on the public rates page when tested. Quotes are personalized." },
+    { "id": "pennymac", "name": "PennyMac", "category": "National lender", "url": "https://www.pennymac.com/mortgage-rates", "parser": null, "reason": "No rate found on the public rates page when tested." },
+    { "id": "freedom", "name": "Freedom Mortgage", "category": "National lender", "url": "https://www.freedommortgage.com/mortgage-rates", "parser": null, "reason": "Page says 'Ask us for your personal rate'." },
+    { "id": "citi", "name": "Citi", "category": "Bank", "url": "https://www.citi.com/mortgage/mortgage-rates", "parser": null, "reason": "No rate found on the public rates page when tested." },
+    { "id": "guild", "name": "Guild Mortgage", "category": "National lender", "url": "https://www.guildmortgage.com/mortgage-rates/", "parser": null, "reason": "No rate found on the public rates page when tested." },
+    { "id": "guaranteedrate", "name": "Guaranteed Rate", "category": "National lender", "url": "https://www.rate.com/mortgage/mortgage-rates", "parser": null, "reason": "No rate found on the public rates page when tested." },
+    { "id": "newrez", "name": "NewRez", "category": "National lender", "url": "https://www.newrez.com/mortgage-rates/", "parser": null, "reason": "No rate found on the public rates page when tested." },
+    { "id": "crosscountry", "name": "CrossCountry Mortgage", "category": "National lender", "url": "https://www.crosscountrymortgage.com/mortgage-rates/", "parser": null, "reason": "No rate found on the public rates page when tested." },
+    { "id": "amerisave", "name": "AmeriSave", "category": "National lender", "url": "https://www.amerisave.com/mortgage-rates/", "parser": null, "reason": "No rate found on the public rates page when tested." },
+    { "id": "truist", "name": "Truist", "category": "Bank", "url": "https://www.truist.com/mortgage", "parser": null, "reason": "Publishes relationship discounts only, not advertised rates." },
+    { "id": "pnc", "name": "PNC", "category": "Bank", "url": "https://www.pnc.com/en/personal-banking/borrowing/home-lending/mortgage-loans/mortgage-rates.html", "parser": null, "reason": "Online rate quotes were unavailable (maintenance notice) when checked." },
+    { "id": "fifththird", "name": "Fifth Third Bank", "category": "Bank", "url": "https://www.53.com/content/fifth-third/en/personal-banking/borrowing-basics/mortgage.html", "parser": null, "reason": "No advertised fixed mortgage rates found on this page when checked." },
+    { "id": "uwm", "name": "UWM", "category": "National lender", "url": "https://www.uwm.com/", "parser": null, "reason": "Wholesale lender (works through mortgage brokers); no consumer rate page." }
+  ]
+}

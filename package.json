@@ -1,0 +1,17 @@
+{
+  "name": "mortgage-rate-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Collects published mortgage rates from large US lenders several times a day and serves a summary dashboard and embeddable widget via GitHub Pages.",
+  "scripts": {
+    "scrape": "node scraper/scrape.mjs",
+    "test": "node --test scraper/test/parsers.test.mjs",
+    "capture": "node scraper/capture.mjs",
+    "preview": "npx --yes serve docs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  },
+  "engines": { "node": ">=20" }
+}
